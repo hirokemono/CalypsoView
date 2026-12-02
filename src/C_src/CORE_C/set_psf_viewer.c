@@ -137,13 +137,11 @@ static int cut_each_patch_for_map(int iele, int icou,  long iele_end,
     long inod, i1, i2;
     long j;
     int k, nd, i;
-    long ie[3];
 	long ie_cut[9], inod_src[4];
 	double xyz_tri[9], coef_cut[4];
     double  y_cut[3];
 	
 	for (k=0; k<3; k++) {
-        ie[k] = ie_patch[k];
 		inod = ie_patch[k] - 1;
 		for (nd=0; nd<3; nd++) {xyz_tri[3*k+nd] = xyzw_org[inod*IFOUR + nd];};
 	};
@@ -191,7 +189,7 @@ static int cut_each_patch_for_map(int iele, int icou,  long iele_end,
 static void cut_patches_for_map_tri(struct psf_data *viz_tmp, struct psf_data *viz_s,
                                     struct map_interpolate *map_itp){
 	int iflag_add = 0;
-	int iele, icou;
+	int iele;
 	long ie_patch[7];
 	
 	long iele_end = viz_tmp->nele_viz;
@@ -270,6 +268,8 @@ void set_viewer_points_data(struct psf_data *points_d,
     points_d->ncomptot = copy_viewer_udt_field_name(viz_tmp, points_d->nfield,
                                                     points_d->ncomp,  points_d->istack_comp,
                                                     points_d->id_coord, points_d->data_name);
+    points_d->npicktot = count_total_picked_udt_field(points_d->nfield, points_d->ncomp,
+                                                      points_d->istack_pick);
 
     points_d->nnod_viz = viz_tmp->nnod_viz;
     alloc_viz_node_s(points_d);
@@ -290,6 +290,8 @@ void set_viewer_fieldline_data(struct psf_data *fline_d,
     fline_d->ncomptot = copy_viewer_udt_field_name(viz_tmp, fline_d->nfield,
                                                    fline_d->ncomp,  fline_d->istack_comp,
                                                    fline_d->id_coord, fline_d->data_name);
+    fline_d->npicktot = count_total_picked_udt_field(fline_d->nfield, fline_d->ncomp,
+                                                    fline_d->istack_pick);
 
     fline_d->nnod_viz =       viz_tmp->nnod_viz;
     fline_d->nele_viz =       viz_tmp->nele_viz;
@@ -304,6 +306,7 @@ void set_viewer_fieldline_data(struct psf_data *fline_d,
 
     copy_viewer_udt_connect(viz_tmp, fline_d->ie_viz);
 
+    dealloc_psf_field_data_c(viz_tmp);
 	dealloc_psf_mesh_c(viz_tmp);
     return;
 }
@@ -318,6 +321,8 @@ long set_viewer_mesh_with_mapping(struct map_interpolate *map_itp,
     viz_s->ncomptot = copy_viewer_udt_field_name(viz_tmp, viz_s->nfield,
                                                  viz_s->ncomp,  viz_s->istack_comp,
                                                  viz_s->id_coord, viz_s->data_name);
+    viz_s->npicktot = count_total_picked_udt_field(viz_s->nfield, viz_s->ncomp,
+                                                   viz_s->istack_pick);
 
     map_itp->nnod_org = viz_tmp->nnod_viz;
 	if (viz_tmp->nnod_4_ele_viz == 4) {

@@ -30,8 +30,8 @@ void dealloc_kemoview_tracer(struct kemoview_tracer *kemo_tracer){
 
 void close_tracer_view(struct kemoview_tracer *kemo_tracer){
 	kemo_tracer->tracer_m->iflag_draw_viz = IZERO;
-    dealloc_draw_psf_flags(kemo_tracer->tracer_d->nfield,
-                           kemo_tracer->tracer_d->ncomptot,
+    dealloc_draw_psf_flags(kemo_tracer->tracer_d->ncomptot,
+                           kemo_tracer->tracer_d->npicktot,
                            kemo_tracer->tracer_m);
     
 	dealloc_psf_data_s(kemo_tracer->tracer_d);
@@ -50,7 +50,9 @@ void init_draw_tracer(struct kemoview_tracer *kemo_tracer, struct psf_data *ucd_
     
 	if(kemo_tracer->tracer_m->iflag_draw_viz > 0) close_tracer_view(kemo_tracer);
 
-    set_points_data_by_UCD(kemo_tracer->tracer_d, ucd_tmp);
+    set_points_data_by_UCD(kemo_tracer->tracer_m->if_draw_viz,
+                           kemo_tracer->tracer_m->ipick_draw_viz,
+                           kemo_tracer->tracer_d, ucd_tmp);
 	set_kemoview_viz_color_data(ORANGE_CYAN_MODE,
                                 kemo_tracer->tracer_d,
                                 kemo_tracer->tracer_m);

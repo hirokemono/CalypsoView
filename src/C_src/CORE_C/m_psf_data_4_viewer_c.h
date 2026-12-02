@@ -15,6 +15,7 @@
 
 #include "calypso_param_c.h"
 #include "skip_comment_c.h"
+#include "calypso_direction_flags.h"
 #include "t_psf_edge_connect_c.h"
 
 struct psf_data{
@@ -26,6 +27,7 @@ struct psf_data{
 	long nnod_viz;
 	long *inod_viz;
 	double *xyzw_viz;
+    double *angle_viz;
 	
 	long nfield;
 	long *ncomp;
@@ -37,15 +39,17 @@ struct psf_data{
 	double *d_nod;
 	double *color_nod;
 	
-	double *d_amp;
-	
+	long npicktot;
+	long *istack_pick;
+	double *d_pick;
+    double *pick_min;
+    double *pick_max;
+
 	double *d_min;
 	double *d_max;
 	double *d_ave;
 	double *d_rms;
-	double *amp_min;
-	double *amp_max;
-	
+
     double center_psf[3];
     double xmin_psf[3];
     double xmax_psf[3];
@@ -53,8 +57,6 @@ struct psf_data{
 };
 
 struct psf_normals{
-    double *rt_viz;
-    
 	double *norm_ele;
     double *norm_nod;
 	double *area_ele;
@@ -122,8 +124,11 @@ void copy_viewer_udt_data(struct psf_data *viz_org,
 void copy_vtk_list_2_udt_name(struct psf_data *viz_copied, struct vtk_field *vtk_list);
 void copy_vtk_list_2_udt_data(struct psf_data *viz_copied, struct vtk_field *vtk_list);
 
+long count_total_picked_udt_field(long nfield, long *ncomp, long *istack_pick);
+
 void check_psf_read(struct psf_data *psf_s);
-void compare_psf_data(struct psf_data *psf_s, struct psf_data *psf_z);
+void compare_psf_data_c(struct psf_data *psf_s, struct psf_data *psf_z);
+void check_psf_all_picked_range(struct psf_data *psf_s);
 
 void alloc_psf_norm_s(struct psf_data *psf_s,
                       struct psf_normals *psf_n);

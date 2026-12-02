@@ -32,8 +32,8 @@ void dealloc_kemoview_fline(struct kemoview_fline *kemo_fline){
 
 void close_fieldline_view(struct kemoview_fline *kemo_fline){
 	kemo_fline->fline_m->iflag_draw_viz = IZERO;
-    dealloc_draw_psf_flags(kemo_fline->fline_d->nfield,
-                           kemo_fline->fline_d->ncomptot,
+    dealloc_draw_psf_flags(kemo_fline->fline_d->ncomptot,
+                           kemo_fline->fline_d->npicktot,
                            kemo_fline->fline_m);
 
     dealloc_fline_direction_data(kemo_fline->fline_dir);
@@ -50,7 +50,10 @@ void init_draw_fline(struct kemoview_fline *kemo_fline, struct psf_data *ucd_tmp
     
 	if(kemo_fline->fline_m->iflag_draw_viz > 0) close_fieldline_view(kemo_fline);
 
-	set_fline_data_by_UCD(kemo_fline->fline_d, kemo_fline->fline_dir, ucd_tmp);
+	set_fline_data_by_UCD(kemo_fline->fline_m->if_draw_viz,
+                          kemo_fline->fline_m->ipick_draw_viz,
+                          kemo_fline->fline_d, kemo_fline->fline_dir,
+                          ucd_tmp);
 	set_kemoview_viz_color_data(ORANGE_CYAN_MODE,
                                 kemo_fline->fline_d,
                                 kemo_fline->fline_m);

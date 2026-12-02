@@ -4,6 +4,8 @@
 #ifndef KEMOVIEWER__
 #define KEMOVIEWER__
 
+#include "calypso_direction_flags.h"
+
 
 #define LENGTHBUF 4096     /* length of text buffer */
 
@@ -94,10 +96,6 @@
 #define SGL_COLOR_PSF_SURF  13
 #define CHANGE_PSF_COLOR    14
 
-#define RAINBOW_PSF_LINE    20
-#define BLACK_PSF_LINE      21
-#define WHITE_PSF_LINE      22
-
 #define PSF_OFF             30
 #define PSFREFV_TOGGLE      41
 #define ISET_PSF_VEC_INC    44
@@ -138,17 +136,18 @@
 #define SINGLE_COLOR     6
 #define TEXTURED_SURFACE 7
 
-#define BLACK_LINE     1
-#define GREEN_LINE     2
-#define RAINBOW_LINE   3
-#define TWO_COLOR_LINE 4
-#define TWO_GRAY_LINE  5
-#define WHITE_LINE     6
+#define BLACK_LINE       1
+#define GREEN_LINE       2
+#define RAINBOW_LINE     3
+#define TWO_COLOR_LINE   4
+#define TWO_GRAY_LINE    5
+#define WHITE_LINE       6
+#define ONE_COLOR_LINE   7
 
-#define RAINBOW_MODE    0
-#define GRAYSCALE_MODE  1
-#define RED_BLUE_MODE   2
-#define SYM_GRAY_MODE   3
+#define RAINBOW_MODE       0
+#define GRAYSCALE_MODE     1
+#define RED_BLUE_MODE      2
+#define SYM_GRAY_MODE      3
 #define ORANGE_CYAN_MODE   4
 #define MOLTEN_METAL_MODE  5
 #define SPACE_COLOR_MODE   6
@@ -234,7 +233,6 @@
 #define ISET_COLOR_MAX      11
 #define ISET_OPACITY_MIN    20
 #define ISET_OPACITY_MAX    21
-#define ISET_WIDTH          31
 #define ISET_PSF_REFVECT    32
 #define ISET_PSF_V_THICK    41
 #define ISET_VECTOR_INC     42
@@ -243,13 +241,17 @@
 #define COMPONENT_SEL_FLAG   1
 #define NUM_FIELD_FLAG       2
 #define NTOT_COMPONENT_FLAG  3
-#define DRAW_ADDRESS_FLAG    4
 #define COORDINATE_FLAG      5
 #define LIGHTING_CHECK      31
 #define LINETYPE_FLAG          46
 #define NUM_TUBE_CORNERS_FLAG  47
 #define COASTLINE_TUBE         48
 #define IMAGE_FORMAT_FLAG      51
+#define MOVIE_FORMAT_FLAG      52
+
+#define X_AXIS 1
+#define Y_AXIS 2
+#define Z_AXIS 3
 
 #define EPSILON  1.e-9
 
@@ -326,9 +328,10 @@ extern "C" {
 	
 /* Lighting parameters */
     void kemoview_init_lighting(struct kemoviewer_type *kemoviewer);
-	void kemoview_alloc_phong_light_list(int num, struct kemoviewer_type *kemoviewer);
-	void kemoview_delete_phong_light_list(int i_delete, struct kemoviewer_type *kemoviewer);
-	void kemoview_add_phong_light_list(int i_add, float r, float t, float p,
+    void kemoview_alloc_phong_light_list(int num, struct kemoviewer_type *kemoviewer);
+    void kemoview_realloc_phong_light_list(int num, struct kemoviewer_type *kemoviewer);
+    void kemoview_delete_phong_light_list(int i_delete, struct kemoviewer_type *kemoviewer);
+    void kemoview_add_phong_light_list(int i_add, float r, float t, float p,
                                        struct kemoviewer_type *kemoviewer);
 	
 	void kemoview_init_phong_light_list(struct kemoviewer_type *kemoviewer);
@@ -447,8 +450,12 @@ extern "C" {
 
     long kemoview_get_VIZ_num_component(struct kemoviewer_type *kemoviewer,
                                         int id_model, int i);
+    long kemoview_get_VIZ_num_pick_comps(struct kemoviewer_type *kemoviewer,
+                                         int id_model, int i);
     void kemoview_get_VIZ_field_name(struct kemoviewer_type *kemoviewer, int id_model,
                                      struct kv_string *colorname, int i);
+    void kemoview_get_VIZ_component_name(struct kemoviewer_type *kemoviewer, int id_model,
+                                         struct kv_string *compname, int i);
     
     void kemoview_set_PSF_by_rgba_texture(int width, int height, 
                                           const unsigned char *bgra_in,
@@ -509,10 +516,20 @@ extern "C" {
     void kemoview_set_VIZ_opacity_data(int i_point, double value, double opacity,
                                        int id_model, struct kemoviewer_type *kemoviewer);
 
-    void kemoview_set_VIZ_color_value_w_exp(int id_model, int selected,
-                                            double value, int i_digit,
-                                            struct kemoviewer_type *kemoviewer);
+    void kemoview_set_PSF_line_width_w_exp(double value, int i_digit,
+                                           struct kemoviewer_type *kemoviewer);
+    void kemoview_set_Fline_line_width_w_exp(double value, int i_digit,
+                                             struct kemoviewer_type *kemoviewer);
+    void kemoview_set_Tracer_line_width_w_exp(double value, int i_digit,
+                                              struct kemoviewer_type *kemoviewer);
 
+    void kemoview_get_PSF_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+                                           double *value, int *i_digit);
+    void kemoview_get_Fline_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+                                             double *value, int *i_digit);
+    void kemoview_get_Tracer_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+                                              double *value, int *i_digit);
+    
 
 	void kemoview_set_each_VIZ_vector_w_exp(int selected, double value, int i_digit,
                                             int id_model, struct kemoviewer_type *kemoviewer);
@@ -522,9 +539,9 @@ extern "C" {
     void kemoview_get_VIZ_color_w_exp(struct kemoviewer_type *kemoviewer, int id_model,
                                       int selected, double *value, int *i_digit);
 	
-    void kemoview_set_VIZ_single_color(double *rgba, int id_model,
+    void kemoview_set_VIZ_single_color(float *rgba, int id_model,
                                        struct kemoviewer_type *kemoviewer);
-    void kemoview_set_constant_opacity(double opacity, int id_model,
+    void kemoview_set_constant_opacity(float opacity, int id_model,
                                        struct kemoviewer_type *kemoviewer);
 
     void kemoview_set_linear_colormap(double minvalue, int i_min_digit,
@@ -540,7 +557,7 @@ extern "C" {
                                              int id_model, double value);
 
 	double kemoview_get_VIZ_data_range(struct kemoviewer_type *kemoviewer,
-                                       int id_model, int selected, int icomp);
+                                       int id_model, int selected);
     double kemoview_get_VIZ_opacity_range(struct kemoviewer_type *kemoviewer,
                                           int id_model, int selected);
 
@@ -608,6 +625,8 @@ extern "C" {
 
     struct kv_string * kemoview_get_group_name(struct kemoviewer_type *kemoviewer,
                                                int selected, int i);
+/* Basic text treatment */
+    int kemoview_compare_string(int length, const char *string1, const char *string2);
 
 #ifdef __cplusplus
 }

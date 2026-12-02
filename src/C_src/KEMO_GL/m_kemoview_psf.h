@@ -13,6 +13,7 @@
 #include "read_data_4_kemoviewer.h"
 #include "psf_data_array_manager.h"
 #include "set_each_psf_parameters.h"
+#include "cal_viz_field_ranges.h"
 
 
 struct kemoview_psf{
@@ -69,7 +70,8 @@ void get_VIZ_vector_w_exp(int selected, struct psf_menu_val *viz_menu,
 void get_VIZ_color_w_exp(int selected, struct psf_menu_val *viz_menu,
                          double *value, int *i_digit);
 
-double get_VIZ_data_range(int selected, int icomp,
+double get_VIZ_data_range(int selected,
+                          struct psf_menu_val *viz_menu,
                           struct psf_data *viz_d);
 
 double get_VIZ_opacity_range(int selected, struct psf_menu_val *viz_menu);
@@ -99,6 +101,4 @@ void write_PSF_colormap_file(struct kv_string *filename, int iflag_draw_axis,
 int send_psf_file_dir_prefix(struct kemoview_mul_psf *kemo_mul_psf,
                              struct kv_string *stripped_dir,
                              struct kv_string *stripped_filehead);
-
-struct colormap_params * link_active_colormap_param(struct psf_menu_val *viz_menu);
 #endif

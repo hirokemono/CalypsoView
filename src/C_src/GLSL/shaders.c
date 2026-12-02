@@ -175,10 +175,6 @@ char * load_colormap_grayscale_frag(void){
         "	}\n"\
         "    return c;\n"\
         "}\n"\
-        "\n"\
-        "vec4 colormap_grayscale(float x, float alpha) {\n"\
-        "    return vec4(colormap_gray_rgb(x), colormap_gray_rgb(x), colormap_gray_rgb(x), alpha);\n"\
-        "}\n"\
         "\n"
     };
     
@@ -224,10 +220,6 @@ char * load_colormap_molten_metal_frag(void){
         "    }\n"\
         "    return c;\n"\
         "}\n"\
-        "\n"\
-        "vec4 colormap_molten_metal(float x, float alpha) {\n"\
-        "    return vec4(colormap_metal_red(x), colormap_metal_green(x), colormap_metal_blue(x), alpha);\n"\
-        "}\n"\
         "\n"
     };
     
@@ -241,44 +233,42 @@ char * load_colormap_molten_metal_frag(void){
 char * load_colormap_orange_cyan_frag(void){
     const char  colormap_orange_cyan_frag_src[]
     = {
-        "/*\n"\
+        "/**********************************************\n"\
         "//  colormap_orange_cyan.frag\n"\
         "//    vec4 colormap_orange_cyan(float x);\n"\
-        "*/\n"\
+        "***********************************************/\n"\
         "\n"\
-        "float colormap_orangecyan_blue(float x) {\n"\
-        "    float red = 1.0;\n"\
+        "#define RED_POINT 1.0\n"\
         "\n"\
+        "float colormap_orangecyan_blue(float x){\n"\
         "    float c = 0.0;\n"\
         "    if (x < 0.0){\n"\
         "        c = 1.0;\n"\
         "    }else if(x < 0.5){\n"\
         "        c = (1.0 - x * 0.5);\n"\
-        "    }else if(x < red){\n"\
-        "        c = (red - x) * 1.5;\n"\
+        "    }else if(x < RED_POINT){\n"\
+        "        c = (RED_POINT - x) * 1.5;\n"\
         "    }else{\n"\
         "        c = 0.0;\n"\
         "    };\n"\
         "    return c;\n"\
         "}\n"\
         "\n"\
-        "float colormap_orangecyan_green(float x) {\n"\
-        "    float red = 1.0;\n"\
-        "\n"\
+        "float colormap_orangecyan_green(float x){\n"\
         "    float c = 0.0;\n"\
         "    if (x < 0.0){\n"\
         "        c = 1.0;\n"\
         "    }else if(x < 0.5){\n"\
         "        c = 1.0;\n"\
-        "    }else if(x < red){\n"\
-        "        c = (red - x) + 0.5;\n"\
+        "    }else if(x < RED_POINT){\n"\
+        "        c = (RED_POINT - x) + 0.5;\n"\
         "    }else{\n"\
         "        c = 0.5;\n"\
         "    };\n"\
         "    return c;\n"\
         "}\n"\
         "\n"\
-        "float colormap_orangecyan_red(float x) {\n"\
+        "float colormap_orangecyan_red(float x){\n"\
         "    float c = 0.0;\n"\
         "    if (x < 0.0){\n"\
         "        c = 0.0;\n"\
@@ -290,10 +280,6 @@ char * load_colormap_orange_cyan_frag(void){
         "        c = 1.0;\n"\
         "    };\n"\
         "    return c;\n"\
-        "}\n"\
-        "\n"\
-        "vec4 colormap_orange_cyan(float x, float alpha) {\n"\
-        "    return vec4(colormap_orangecyan_red(x), colormap_orangecyan_green(x), colormap_orangecyan_blue(x), alpha);\n"\
         "}\n"\
         "\n"
     };
@@ -313,15 +299,21 @@ char * load_colormap_rainbow_frag(void){
         "//    vec4 colormap_rainbow(float x, float alpha);\n"\
         "*/\n"\
         "\n"\
-        "float colormap_rainbow_blue(float x) {\n"\
-        "	float ocean =  0.325;\n"\
-        "    float green =  0.55;\n"\
+        "#define PURPLE_POINT 0.0\n"\
+        "#define BLUE_POINT   0.1\n"\
+        "#define OCEAN_POINT  0.325\n"\
+        "#define GREEN_POINT  0.55\n"\
+        "#define YELLOW_POINT 0.775\n"\
+        "#define RED_POINT    1.0\n"\
         "\n"\
+        "\n"\
+        "\n"\
+        "float colormap_rainbow_blue(float x) {\n"\
         "    float c = 0.0;\n"\
-        "	if (x < ocean){\n"\
+        "	if (x < OCEAN_POINT){\n"\
         "		c = 1.0;\n"\
-        "	} else if (x >= ocean && x < green){\n"\
-        "        c = 1.0 - 40.0*(x-ocean) / 9.0;\n"\
+        "	} else if (x >= OCEAN_POINT && x < GREEN_POINT){\n"\
+        "        c = 1.0 - 40.0*(x-OCEAN_POINT) / 9.0;\n"\
         "	} else {\n"\
         "        c = 0.0;\n"\
         "	}\n"\
@@ -329,20 +321,15 @@ char * load_colormap_rainbow_frag(void){
         "}\n"\
         "\n"\
         "float colormap_rainbow_green(float x) {\n"\
-        "    float blue =   0.1;\n"\
-        "    float ocean =  0.325;\n"\
-        "    float yellow = 0.775;\n"\
-        "    float red =    1.0;\n"\
-        "			\n"\
         "    float c = 0.0;\n"\
-        "	if (x < blue){\n"\
+        "	if (x < BLUE_POINT){\n"\
         "        c = 0.0;\n"\
-        "	} else if (x >= blue && x < ocean){\n"\
-        "        c = 40.0*(x-blue) / 9.0;\n"\
-        "	} else if (x >= ocean && x < yellow){\n"\
+        "	} else if (x >= BLUE_POINT && x < OCEAN_POINT){\n"\
+        "        c = 40.0*(x - BLUE_POINT) / 9.0;\n"\
+        "	} else if (x >= OCEAN_POINT && x < YELLOW_POINT){\n"\
         "        c = 1.0;\n"\
-        "	} else if (x >= yellow && x < red){\n"\
-        "        c = 1.0 - 40.0*(x-yellow) / 9.0;\n"\
+        "	} else if (x >= YELLOW_POINT && x < RED_POINT){\n"\
+        "        c = 1.0 - 40.0*(x - YELLOW_POINT) / 9.0;\n"\
         "	} else {\n"\
         "        c = 0.0;\n"\
         "	}\n"\
@@ -350,28 +337,19 @@ char * load_colormap_rainbow_frag(void){
         "}\n"\
         "\n"\
         "float colormap_rainbow_red(float x) {\n"\
-        "    float purple = 0.0;\n"\
-        "    float blue =   0.1;\n"\
-        "    float green =  0.55;\n"\
-        "    float yellow = 0.775;\n"\
-        "			\n"\
         "    float c = 0.0;\n"\
-        "	if (x < purple){\n"\
+        "	if (x < PURPLE_POINT){\n"\
         "        c = 0.5;\n"\
-        "	} else if (x >= purple && x < blue){\n"\
+        "	} else if (x >= PURPLE_POINT && x < BLUE_POINT){\n"\
         "        c = 0.5 - 5.0*x;\n"\
-        "	} else if (x >= blue && x < green){\n"\
+        "	} else if (x >= BLUE_POINT && x < GREEN_POINT){\n"\
         "        c = 0.0;\n"\
-        "	} else if (x >= green && x < yellow){\n"\
-        "        c = 40.0*(x-green) / 9.0;\n"\
+        "	} else if (x >= GREEN_POINT && x < YELLOW_POINT){\n"\
+        "        c = 40.0*(x-GREEN_POINT) / 9.0;\n"\
         "	} else {\n"\
         "        c = 1.0;\n"\
         "	}\n"\
         "    return c;\n"\
-        "}\n"\
-        "\n"\
-        "vec4 colormap_rainbow(float x, float alpha) {\n"\
-        "    return vec4(colormap_rainbow_red(x), colormap_rainbow_green(x), colormap_rainbow_blue(x), alpha);\n"\
         "}\n"\
         "\n"
     };
@@ -391,21 +369,22 @@ char * load_colormap_red_blue_frag(void){
         "//    vec4 colormap_red_blue(float x, float alpha);\n"\
         "*/\n"\
         "\n"\
+        "#define ABYSS_POINT  0.0\n"\
+        "#define BLUE_POINT   0.1\n"\
+        "#define WHITE_POINT  0.5\n"\
+        "#define RED_POINT    0.9\n"\
+        "#define BLOOD_POINT  1.0\n"\
+        "\n"\
         "float colormap_redblue_blue(float x) {\n"\
-        "	float abyss =    0.0;\n"\
-        "	float blue =     0.1;\n"\
-        "    float white =    0.5;\n"\
-        "	float red =      0.9;\n"\
-        "	\n"\
         "    float c = 0.0;\n"\
-        "	if (x < abyss){\n"\
+        "	if (x < ABYSS_POINT){\n"\
         "        c = 0.8;\n"\
-        "	} else if (x >= abyss && x < blue){\n"\
+        "	} else if (x >= ABYSS_POINT && x < BLUE_POINT){\n"\
         "        c = 0.8 + 2.0 * x;\n"\
-        "	} else if (x >= blue && x < white){\n"\
-        "        c = 1.0 - (x - blue) * 0.25;\n"\
-        "	} else if (x >= white && x < red){\n"\
-        "        c = (red - x) * 2.0;\n"\
+        "	} else if (x >= BLUE_POINT && x < WHITE_POINT){\n"\
+        "        c = 1.0 - (x - BLUE_POINT) * 0.25;\n"\
+        "	} else if (x >= WHITE_POINT && x < RED_POINT){\n"\
+        "        c = (RED_POINT - x) * 2.0;\n"\
         "	} else {\n"\
         "        c = 0.0;\n"\
         "	}\n"\
@@ -413,20 +392,15 @@ char * load_colormap_red_blue_frag(void){
         "}\n"\
         "\n"\
         "float colormap_redblue_green(float x) {\n"\
-        "	float abyss =    0.0;\n"\
-        "	float blue =     0.1;\n"\
-        "	float white =    0.5;\n"\
-        "	float red =      0.9;\n"\
-        "	\n"\
         "    float c = 0.0;\n"\
-        "	if (x < abyss){\n"\
+        "	if (x < ABYSS_POINT){\n"\
         "        c = 0.2;\n"\
-        "	} else if (x >= abyss && x < blue){\n"\
-        "        c = 2.0 * (blue - x);\n"\
-        "	} else if (x >= blue && x < white){\n"\
-        "        c = (x - blue) * 2.0;\n"\
-        "	} else if (x >= white && x < red){\n"\
-        "        c = (red - x) * 2.0;\n"\
+        "	} else if (x >= ABYSS_POINT && x < BLUE_POINT){\n"\
+        "        c = 2.0 * (BLUE_POINT - x);\n"\
+        "	} else if (x >= BLUE_POINT && x < WHITE_POINT){\n"\
+        "        c = (x - BLUE_POINT) * 2.0;\n"\
+        "	} else if (x >= WHITE_POINT && x < RED_POINT){\n"\
+        "        c = (RED_POINT - x) * 2.0;\n"\
         "	} else {\n"\
         "        c = 0.0;\n"\
         "	}\n"\
@@ -434,28 +408,19 @@ char * load_colormap_red_blue_frag(void){
         "}\n"\
         "\n"\
         "float colormap_redblue_red(float x) {\n"\
-        "	float blue =     0.1;\n"\
-        "	float white =    0.5;\n"\
-        "	float red =      0.9;\n"\
-        "	float blood =    1.0;\n"\
-        "	\n"\
         "    float c = 0.0;\n"\
-        "	if (x < blue){\n"\
+        "	if (x < BLUE_POINT){\n"\
         "        c = 0.0;\n"\
-        "	} else if (x >= blue && x < white){\n"\
-        "        c = (x - blue) * 2.0;\n"\
-        "	} else if (x >= white && x < red){\n"\
-        "        c = 1.0 - (red - x) * 0.25;\n"\
-        "	} else if (x >= red && x < blood){\n"\
-        "        c = 1.0 - (x - red) * 2.0;\n"\
+        "	} else if (x >= BLUE_POINT && x < WHITE_POINT){\n"\
+        "        c = (x - BLUE_POINT) * 2.0;\n"\
+        "	} else if (x >= WHITE_POINT && x < RED_POINT){\n"\
+        "        c = 1.0 - (RED_POINT - x) * 0.25;\n"\
+        "	} else if (x >= RED_POINT && x < BLOOD_POINT){\n"\
+        "        c = 1.0 - (x - RED_POINT) * 2.0;\n"\
         "	} else {\n"\
         "        c = 0.8;\n"\
         "	}\n"\
         "    return c;\n"\
-        "}\n"\
-        "\n"\
-        "vec4 colormap_red_blue(float x, float alpha) {\n"\
-        "    return vec4(colormap_redblue_red(x), colormap_redblue_green(x), colormap_redblue_blue(x), alpha);\n"\
         "}\n"\
         "\n"
     };
@@ -496,7 +461,33 @@ char * load_colormap_select_frag(void){
         "    int id_cmap;\n"\
         "};\n"\
         "\n"\
-        "vec4 colormap_select(int id_cmap, float x, float alpha){\n"\
+        "\n"\
+        "vec4 colormap_rainbow(float x, float alpha){\n"\
+        "    return vec4(colormap_rainbow_red(x), colormap_rainbow_green(x), colormap_rainbow_blue(x), alpha);\n"\
+        "}\n"\
+        "vec4 colormap_red_blue(float x, float alpha){\n"\
+        "    return vec4(colormap_redblue_red(x), colormap_redblue_green(x), colormap_redblue_blue(x), alpha);\n"\
+        "}\n"\
+        "vec4 colormap_orange_cyan(float x, float alpha){\n"\
+        "    return vec4(colormap_orangecyan_red(x), colormap_orangecyan_green(x), colormap_orangecyan_blue(x), alpha);\n"\
+        "}\n"\
+        "vec4 colormap_molten_metal(float x, float alpha) {\n"\
+        "    return vec4(colormap_metal_red(x), colormap_metal_green(x), 0.0, alpha);\n"\
+        "}\n"\
+        "vec4 colormap_space(float x, float alpha){\n"\
+        "    return vec4(colormap_space_red(x), colormap_space_green(x), colormap_space_blue(x), alpha);\n"\
+        "}\n"\
+        "\n"\
+        "vec4 colormap_grayscale(float x, float alpha) {\n"\
+        "    float c = colormap_gray_rgb(x);\n"\
+        "    return vec4(c, c, c, alpha);\n"\
+        "}\n"\
+        "vec4 colormap_sym_grayscale(float x, float alpha){\n"\
+        "    float c = colormap_sym_gray_rgb(x);\n"\
+        "    return vec4(c, c, c, alpha);\n"\
+        "}\n"\
+        "\n"\
+        "vec4 colormap_select(uniform int id_cmap, float x, float alpha){\n"\
         "    vec4 c = vec4(0.0, 0.0, 0.0, 0.0);\n"\
         "    if(id_cmap == RAINBOW_MODE){\n"\
         "        c = colormap_rainbow(x, alpha);\n"\
@@ -544,7 +535,7 @@ char * load_colormap_space_frag(void){
         "//      vec4 colormap_space(float x, float alpha);\n"\
         "//\n"\
         "\n"\
-        "float colormap_space_red(float x) {\n"\
+        "float colormap_space_red(float x){\n"\
         "    float c = 0.0;\n"\
         "    if (x < 37067.0 / 158860.0) {\n"\
         "        c = 0.0;\n"\
@@ -569,7 +560,7 @@ char * load_colormap_space_frag(void){
         "    return c;\n"\
         "}\n"\
         "\n"\
-        "float colormap_space_green(float x) {\n"\
+        "float colormap_space_green(float x){\n"\
         "    float xx = 0.0;\n"\
         "    float c = 0.0;\n"\
         "    if (x < 0.0) {\n"\
@@ -591,7 +582,7 @@ char * load_colormap_space_frag(void){
         "    return c;\n"\
         "}\n"\
         "\n"\
-        "float colormap_space_blue(float x) {\n"\
+        "float colormap_space_blue(float x){\n"\
         "    float c = 0.0;\n"\
         "    if (x < 0.0) {\n"\
         "        c = 0.0;\n"\
@@ -613,10 +604,6 @@ char * load_colormap_space_frag(void){
         "        c = 1.0;\n"\
         "    }\n"\
         "    return c;\n"\
-        "}\n"\
-        "\n"\
-        "vec4 colormap_space(float x, float alpha) {\n"\
-        "    return vec4(colormap_space_red(x), colormap_space_green(x), colormap_space_blue(x), alpha);\n"\
         "}\n"\
         "\n"
     };
@@ -649,10 +636,6 @@ char * load_colormap_sym_grayscale_frag(void){
         "	}\n"\
         "    return c;\n"\
         "}\n"\
-        "\n"\
-        "vec4 colormap_sym_grayscale(float x, float alpha) {\n"\
-        "    return vec4(colormap_sym_gray_rgb(x), colormap_sym_gray_rgb(x), colormap_sym_gray_rgb(x), alpha);\n"\
-        "}\n"\
         "\n"
     };
     
@@ -660,6 +643,702 @@ char * load_colormap_sym_grayscale_frag(void){
     char * src = alloc_string((long) n+1);
     
     strcpy(src, colormap_sym_grayscale_frag_src);
+    return src;
+};
+
+char * load_convert_one_tensor_from_cyl_frag(void){
+    const char  convert_one_tensor_from_cyl_frag_src[]
+    = {
+        "/***********************************************************************\n"\
+        " !!  convert_one_tensor_from_cyl.frag\n"\
+        " !!\n"\
+        " !!  Created by Hiroaki Matsui on Oct. 30, 2026\n"\
+        " !!  Copyright 2026 Dept. of Earth and Planetary Sciences, Tokyo Tech.\n"\
+        " !!\n"\
+        " ***********************************************************************/\n"\
+        "\n"\
+        "float xx_sym_tensor_from_cyl(float phi,\n"\
+        "                             float tss, float tsp,\n"\
+        "                             float tpp){\n"\
+        "    float t_xx = 0.0;\n"\
+        "    t_xx =    tss * cos(phi)*cos(phi)\n"\
+        "        - 2.0*tsp * cos(phi)*sin(phi)\n"\
+        "        +     tpp * sin(phi)*sin(phi);\n"\
+        "    return t_xx;\n"\
+        "};\n"\
+        "\n"\
+        "float xy_sym_tensor_from_cyl(float phi,\n"\
+        "                             float tss, float tsp,\n"\
+        "                             float tpp){\n"\
+        "    float t_xy = 0.0;\n"\
+        "    t_xy =  tss *  cos(phi)*sin(phi)\n"\
+        "          + tsp * (cos(phi)*cos(phi) - sin(phi)*sin(phi))\n"\
+        "          - tpp *  cos(phi)*sin(phi);\n"\
+        "    return t_xy;\n"\
+        "};\n"\
+        "\n"\
+        "float xz_sym_tensor_from_cyl(float phi,\n"\
+        "                             float tsz,\n"\
+        "                             float tpz){\n"\
+        "    float t_xz = 0.0;\n"\
+        "    t_xz =  tsz * cos(phi)\n"\
+        "          - tpz * sin(phi);\n"\
+        "    return t_xz;\n"\
+        "};\n"\
+        "\n"\
+        "float yy_sym_tensor_from_cyl(float phi,\n"\
+        "                             float tss, float tsp,\n"\
+        "                             float tpp){\n"\
+        "    float t_yy = 0.0;\n"\
+        "    t_yy =    tss * sin(phi)*sin(phi)\n"\
+        "        + 2.0*tsp * cos(phi)*sin(phi)\n"\
+        "        +     tpp * cos(phi)*cos(phi);\n"\
+        "    return t_yy;\n"\
+        "};\n"\
+        "\n"\
+        "float yz_sym_tensor_from_cyl(float phi,\n"\
+        "                             float tsz,\n"\
+        "                             float tpz){\n"\
+        "    float t_yz = 0.0;\n"\
+        "    t_yz =  tsz * sin(phi)\n"\
+        "          + tpz * cos(phi);\n"\
+        "    return t_yz;\n"\
+        "};\n"\
+        "\n"\
+        "float zz_sym_tensor_from_cyl(float tzz){\n"\
+        "    float t_zz = tzz;\n"\
+        "    return t_zz;\n"\
+        "};\n"\
+        "\n"\
+        "/* symmetric tensor from cartecian coordinate to spherical coordinate */\n"\
+        "\n"\
+        "float rr_sym_tensor_from_cyl(float theta,\n"\
+        "                             float tss, float tsz,\n"\
+        "                             float tzz){\n"\
+        "    float t_rr = 0.0;\n"\
+        "    t_rr =    tss * sin(theta)*sin(theta)\n"\
+        "        + 2.0*tsz * cos(theta)*sin(theta)\n"\
+        "        +     tzz * cos(theta)*cos(theta);\n"\
+        "    return t_rr;\n"\
+        "};\n"\
+        "\n"\
+        "float rt_sym_tensor_from_cyl(float theta,\n"\
+        "                             float tss, float tsz,\n"\
+        "                             float tzz){\n"\
+        "    float t_rt = 0.0;\n"\
+        "    t_rt =  tss *  cos(theta)*sin(theta)\n"\
+        "          + tsz * (cos(theta)*cos(theta) - sin(theta)*sin(theta))\n"\
+        "          - tzz *  cos(theta)*sin(theta);\n"\
+        "    return t_rt;\n"\
+        "};\n"\
+        "\n"\
+        "float rp_sym_tensor_from_cyl(float theta,\n"\
+        "                             float tsp,\n"\
+        "                             float tpz){\n"\
+        "    float t_rp = 0.0;\n"\
+        "    t_rp =  tsp * sin(theta)\n"\
+        "          + tpz * cos(theta);\n"\
+        "    return t_rp;\n"\
+        "};\n"\
+        "\n"\
+        "float tt_sym_tensor_from_cyl(float theta,\n"\
+        "                             float tss, float tsz,\n"\
+        "                             float tzz){\n"\
+        "    float t_tt = 0.0;\n"\
+        "    t_tt =    tss * cos(theta)*cos(theta)\n"\
+        "        - 2.0*tsz * cos(theta)*sin(theta)\n"\
+        "        +     tzz * sin(theta)*sin(theta);\n"\
+        "    return t_tt;\n"\
+        "};\n"\
+        "\n"\
+        "float tp_sym_tensor_from_cyl(float theta,\n"\
+        "                             float tsp,\n"\
+        "                             float tpz){\n"\
+        "    float t_tp = 0.0;\n"\
+        "    t_tp =  tsp * cos(theta)\n"\
+        "          - tpz * sin(theta);\n"\
+        "    return t_tp;\n"\
+        "};\n"\
+        "\n"\
+        "float pp_sym_tensor_from_cyl(float tpp){\n"\
+        "    float t_pp = tpp;\n"\
+        "    return t_pp;\n"\
+        "};\n"\
+        "\n"\
+        "/* antisymmetric tensor from cylindrical coordinate to spherical coordinate */\n"\
+        "\n"\
+        "float rt_asym_tensor_from_cyl(float tzs){\n"\
+        "    float t_rt = tzs;\n"\
+        "    return t_rt;\n"\
+        "};\n"\
+        "\n"\
+        "float pr_asym_tensor_from_cyl(float theta, float tsp, float tpz){\n"\
+        "    float t_pr = 0.0;\n"\
+        "    t_pr =  tpz * cos(theta)\n"\
+        "          - tsp * sin(theta);\n"\
+        "    return t_pr;\n"\
+        "};\n"\
+        "\n"\
+        "float tp_asym_tensor_from_cyl(float theta, float tsp, float tpz){\n"\
+        "    float t_tp = 0.0;\n"\
+        "    t_tp =  tpz * sin(theta)\n"\
+        "          + tsp * cos(theta);\n"\
+        "    return t_tp;\n"\
+        "};\n"\
+        "\n"\
+        "/* antisymmetric tensor from cartecian coordinate to cylindrical coordinate */\n"\
+        "\n"\
+        "float xy_asym_tensor_from_cyl(float tsp){\n"\
+        "    float t_xy = tsp;\n"\
+        "    return t_xy;\n"\
+        "};\n"\
+        "\n"\
+        "float zx_asym_tensor_from_cyl(float phi, float tzs, float tpz){\n"\
+        "    float t_zx = 0.0;\n"\
+        "    t_zx =  tzs * cos(phi)\n"\
+        "          + tpz * sin(phi);\n"\
+        "    return t_zx;\n"\
+        "};\n"\
+        "\n"\
+        "float yz_asym_tensor_from_cyl(float phi, float tzs, float tpz){\n"\
+        "    float t_yz = 0.0;\n"\
+        "    t_yz = -tzs * sin(phi)\n"\
+        "          + tpz * cos(phi);\n"\
+        "    return t_yz;\n"\
+        "};\n"\
+        "\n"\
+        "\n"
+    };
+    
+    long n = strlen(convert_one_tensor_from_cyl_frag_src);
+    char * src = alloc_string((long) n+1);
+    
+    strcpy(src, convert_one_tensor_from_cyl_frag_src);
+    return src;
+};
+
+char * load_convert_one_tensor_from_sph_frag(void){
+    const char  convert_one_tensor_from_sph_frag_src[]
+    = {
+        "/***********************************************************************\n"\
+        " !!  convert_one_tensor_from_sph.frag\n"\
+        " !!\n"\
+        " !!  Created by Hiroaki Matsui on Oct. 30, 2026\n"\
+        " !!  Copyright 2026 Dept. of Earth and Planetary Sciences, Tokyo Tech.\n"\
+        " !!\n"\
+        " ***********************************************************************/\n"\
+        "\n"\
+        "\n"\
+        "/* symmetric tensor from cartecian coordinate to spherical coordinate */\n"\
+        "\n"\
+        "float xx_sym_tensor_from_sph(float theta, float phi,\n"\
+        "                             float trr, float trt, float trp,\n"\
+        "                             float ttt, float ttp, float tpp){\n"\
+        "    float t_xx = 0.0;\n"\
+        "    t_xx =    trr * cos(phi)*cos(phi) * sin(theta) * sin(theta)\n"\
+        "        + 2.0*trt * cos(phi)*cos(phi) * cos(theta) * sin(theta)\n"\
+        "        - 2.0*trp * cos(phi)*sin(phi) * sin(theta)\n"\
+        "        +     ttt * cos(phi)*cos(phi) * cos(theta) * cos(theta)\n"\
+        "        - 2.0*ttp * cos(phi)*sin(phi) * cos(theta)\n"\
+        "        +     tpp * sin(phi)*sin(phi);\n"\
+        "    return t_xx;\n"\
+        "};\n"\
+        "\n"\
+        "float xy_sym_tensor_from_sph(float theta, float phi,\n"\
+        "                             float trr, float trt, float trp,\n"\
+        "                             float ttt, float ttp, float tpp){\n"\
+        "    float t_xy = 0.0;\n"\
+        "    t_xy =  trr *  cos(phi)*sin(phi) * sin(theta)*sin(theta)\n"\
+        "      + 2.0*trt *  cos(phi)*sin(phi) * cos(theta)*sin(theta)\n"\
+        "      +     trp * (cos(phi)*cos(phi) - sin(phi)*sin(phi)) * sin(theta)\n"\
+        "      +     ttt *  cos(phi)*sin(phi) * cos(theta)*cos(theta)\n"\
+        "      +     ttp * (cos(phi)*cos(phi) - sin(phi)*sin(phi)) * cos(theta)\n"\
+        "      -     tpp *  cos(phi)*sin(phi);\n"\
+        "    return t_xy;\n"\
+        "};\n"\
+        "\n"\
+        "float xz_sym_tensor_from_sph(float theta, float phi,\n"\
+        "                             float trr, float trt, float trp,\n"\
+        "                             float ttt, float ttp){\n"\
+        "    float t_xz = 0.0;\n"\
+        "    t_xz =  trr * cos(phi) * cos(theta)*sin(theta)\n"\
+        "          + trt * cos(phi) * (cos(theta)*cos(theta) - sin(theta)*sin(theta))\n"\
+        "          - trp * sin(phi) * cos(theta)\n"\
+        "          - ttt * cos(phi) * cos(theta)*sin(theta)\n"\
+        "          + ttp * sin(phi) * sin(theta);\n"\
+        "    return t_xz;\n"\
+        "};\n"\
+        "\n"\
+        "float yy_sym_tensor_from_sph(float theta, float phi,\n"\
+        "                             float trr, float trt, float trp,\n"\
+        "                             float ttt, float ttp, float tpp){\n"\
+        "    float t_yy = 0.0;\n"\
+        "    t_yy =    trr * sin(phi)*sin(phi) * sin(theta)*sin(theta)\n"\
+        "        + 2.0*trt * sin(phi)*sin(phi) * cos(theta)*sin(theta)\n"\
+        "        + 2.0*trp * cos(phi)*sin(phi) * sin(theta)\n"\
+        "        +     ttt * sin(phi)*sin(phi) * cos(theta)*cos(theta)\n"\
+        "        + 2.0*ttp * cos(phi)*sin(phi) * cos(theta)\n"\
+        "        +     tpp * cos(phi)*cos(phi);\n"\
+        "    return t_yy;\n"\
+        "};\n"\
+        "\n"\
+        "float yz_sym_tensor_from_sph(float theta, float phi,\n"\
+        "                             float trr, float trt, float trp,\n"\
+        "                             float ttt, float ttp){\n"\
+        "    float t_yz = 0.0;\n"\
+        "    t_yz = trr * sin(phi) * cos(theta)*sin(theta)\n"\
+        "        +  trt * sin(phi) * (cos(theta)*cos(theta) - sin(theta)*sin(theta))\n"\
+        "        -  ttt * sin(phi) * cos(theta)*sin(theta)\n"\
+        "        +  trp * cos(phi) * cos(theta)\n"\
+        "        -  ttp * cos(phi) * sin(theta);\n"\
+        "    return t_yz;\n"\
+        "};\n"\
+        "\n"\
+        "float zz_sym_tensor_from_sph(float theta,\n"\
+        "                             float trr, float trt,\n"\
+        "                             float ttt){\n"\
+        "    float t_zz = 0.0;\n"\
+        "    t_zz =    trr * cos(theta)*cos(theta)\n"\
+        "        - 2.0*trt * cos(theta)*sin(theta)\n"\
+        "        +     ttt * sin(theta)*sin(theta);\n"\
+        "    return t_zz;\n"\
+        "};\n"\
+        "\n"\
+        "/* symmetric tensor from spherical coordinate to cylindrical coordinate */\n"\
+        "\n"\
+        "float ss_sym_tensor_from_sph(float theta,\n"\
+        "                             float trr, float trt,\n"\
+        "                             float ttt){\n"\
+        "    float t_ss = 0.0;\n"\
+        "    t_ss =    trr * sin(theta) * sin(theta)\n"\
+        "        + 2.0*trt * cos(theta) * sin(theta)\n"\
+        "        +     ttt * cos(theta) * cos(theta);\n"\
+        "    return t_ss;\n"\
+        "};\n"\
+        "\n"\
+        "float sp_sym_tensor_from_sph(float theta,\n"\
+        "                             float trp,\n"\
+        "                             float ttp){\n"\
+        "    float t_sp = 0.0;\n"\
+        "    t_sp =  trp * sin(theta)\n"\
+        "          + ttp * cos(theta);\n"\
+        "    return t_sp;\n"\
+        "};\n"\
+        "\n"\
+        "float sz_sym_tensor_from_sph(float theta,\n"\
+        "                             float trr, float trt,\n"\
+        "                             float ttt){\n"\
+        "    float t_sz = 0.0;\n"\
+        "    t_sz =  trr *  cos(theta)*sin(theta)\n"\
+        "          + trt * (cos(theta)*cos(theta) - sin(theta)*sin(theta))\n"\
+        "          - ttt *  cos(theta)*sin(theta);\n"\
+        "    return t_sz;\n"\
+        "};\n"\
+        "\n"\
+        "float pp_sym_tensor_from_sph(float tpp){\n"\
+        "    float t_pp = tpp;\n"\
+        "    return t_pp;\n"\
+        "};\n"\
+        "\n"\
+        "float pz_sym_tensor_from_sph(float theta,\n"\
+        "                             float tss, float tsp, float trp,\n"\
+        "                             float ttt, float ttp, float tpp){\n"\
+        "    float t_pz = 0.0;\n"\
+        "    t_pz =  trp * cos(theta)\n"\
+        "          - ttp * sin(theta);\n"\
+        "    return t_pz;\n"\
+        "};\n"\
+        "\n"\
+        "/* antisymmetric tensor from cartecian coordinate to spherical coordinate */\n"\
+        "\n"\
+        "float xy_asym_tensor_from_sph(float theta, float tpr, float ttp){\n"\
+        "    float t_xy = 0.0;\n"\
+        "    t_xy = -tpr * sin(theta)\n"\
+        "          + ttp * cos(theta);\n"\
+        "    return t_xy;\n"\
+        "};\n"\
+        "\n"\
+        "float zx_asym_tensor_from_sph(float theta, float phi,\n"\
+        "                              float trt, float tpr, float ttp){\n"\
+        "    float t_zx = 0.0;\n"\
+        "    t_zx =  trt * cos(phi)\n"\
+        "          + tpr * sin(phi) * cos(theta)\n"\
+        "          + ttp * sin(phi) * sin(theta);\n"\
+        "    return t_zx;\n"\
+        "};\n"\
+        "\n"\
+        "float yz_asym_tensor_from_sph(float theta, float phi,\n"\
+        "                              float trt, float tpr, float ttp){\n"\
+        "    float t_yz = 0.0;\n"\
+        "    t_yz = -trt * sin(phi)\n"\
+        "          + tpr * cos(phi) * cos(theta)\n"\
+        "          + ttp * cos(phi) * sin(theta);\n"\
+        "    return t_yz;\n"\
+        "};\n"\
+        "\n"\
+        "/* antisymmetric tensor from spherical coordinate to cylindrical coordinate */\n"\
+        "\n"\
+        "float sp_asym_tensor_from_sph(float theta, float tpr, float ttp){\n"\
+        "    float t_sp = 0.0;\n"\
+        "    t_sp = -tpr * sin(theta)\n"\
+        "          + ttp * cos(theta);\n"\
+        "    return t_sp;\n"\
+        "};\n"\
+        "\n"\
+        "float zs_asym_tensor_from_sph(float trt){\n"\
+        "    float t_zs = trt;\n"\
+        "    return t_zs;\n"\
+        "};\n"\
+        "\n"\
+        "float pz_asym_tensor_from_sph(float theta,\n"\
+        "                              float tpr, float ttp){\n"\
+        "    float t_pz = 0.0;\n"\
+        "    t_pz =  tpr * cos(theta)\n"\
+        "          + ttp * sin(theta);\n"\
+        "    return t_pz;\n"\
+        "};\n"\
+        "\n"\
+        "\n"
+    };
+    
+    long n = strlen(convert_one_tensor_from_sph_frag_src);
+    char * src = alloc_string((long) n+1);
+    
+    strcpy(src, convert_one_tensor_from_sph_frag_src);
+    return src;
+};
+
+char * load_convert_one_tensor_from_xyz_frag(void){
+    const char  convert_one_tensor_from_xyz_frag_src[]
+    = {
+        "/***********************************************************************\n"\
+        " !!  convert_one_tensor_from_xyz.frag\n"\
+        " !!\n"\
+        " !!  Created by Hiroaki Matsui on Oct. 30, 2026\n"\
+        " !!  Copyright 2026 Dept. of Earth and Planetary Sciences, Tokyo Tech.\n"\
+        " !!\n"\
+        " ***********************************************************************/\n"\
+        "\n"\
+        "/* symmetric tensor from cartecian coordinate to spherical coordinate */\n"\
+        "\n"\
+        "float rr_sym_tensor_from_xyz(float theta, float phi,\n"\
+        "                             float txx, float txy, float txz,\n"\
+        "                             float tyy, float tyz, float tzz){\n"\
+        "    float t_rr = 0.0;\n"\
+        "    t_rr =    txx * cos(phi)*cos(phi) * sin(theta)*sin(theta)\n"\
+        "        + 2.0*txy * cos(phi)*sin(phi) * sin(theta)*sin(theta)\n"\
+        "        + 2.0*txz * cos(phi) *          cos(theta)*sin(theta)\n"\
+        "        +     tyy * sin(phi)*sin(phi) * sin(theta)*sin(theta)\n"\
+        "        + 2.0*tyz * sin(phi) *          cos(theta)*sin(theta)\n"\
+        "        +     tzz *                     cos(theta)*cos(theta);\n"\
+        "    return t_rr;\n"\
+        "};\n"\
+        "\n"\
+        "float rt_sym_tensor_from_xyz(float theta, float phi,\n"\
+        "                             float txx, float txy, float txz,\n"\
+        "                             float tyy, float tyz, float tzz){\n"\
+        "    float t_rt = 0.0;\n"\
+        "    t_rt =    txx * cos(phi)*cos(phi) * cos(theta)*sin(theta)\n"\
+        "        + 2.0*txy * cos(phi)*sin(phi) * cos(theta)*sin(theta)\n"\
+        "        +     txz * cos(phi)\n"\
+        "                * (cos(theta)*cos(theta) - sin(theta)*sin(theta))\n"\
+        "        +     tyy * sin(phi)*sin(phi) * cos(theta)*sin(theta)\n"\
+        "        +     tyz * sin(phi)\n"\
+        "                * (cos(theta)*cos(theta) - sin(theta)*sin(theta))\n"\
+        "        -     tzz *cos(theta)*sin(theta);\n"\
+        "    return t_rt;\n"\
+        "};\n"\
+        "\n"\
+        "float rp_sym_tensor_from_xyz(float theta, float phi,\n"\
+        "                             float txx, float txy, float txz,\n"\
+        "                             float tyy, float tyz){\n"\
+        "    float t_rp = 0.0;\n"\
+        "    t_rp = -txx *  cos(phi)*sin(phi) * sin(theta)\n"\
+        "          + txy * sin(theta)\n"\
+        "               * (cos(phi)*cos(phi) - sin(phi)*sin(phi))\n"\
+        "          - txz *  sin(phi) * cos(theta)\n"\
+        "          + tyy *  cos(phi)*sin(phi) * sin(theta)\n"\
+        "          + tyz *  cos(phi) * cos(theta);\n"\
+        "    return t_rp;\n"\
+        "};\n"\
+        "\n"\
+        "float tt_sym_tensor_from_xyz(float theta, float phi,\n"\
+        "                             float txx, float txy, float txz,\n"\
+        "                             float tyy, float tyz, float tzz){\n"\
+        "    float t_tt = 0.0;\n"\
+        "    t_tt =      txx * cos(phi)*cos(phi) * cos(theta)*cos(theta)\n"\
+        "          + 2.0*txy * cos(phi)*sin(phi) * cos(theta)*cos(theta)\n"\
+        "          - 2.0*txz * cos(phi) * cos(theta)*sin(theta)\n"\
+        "          +     tyy * sin(phi)*sin(phi) * cos(theta)*cos(theta)\n"\
+        "          - 2.0*tyz * sin(phi) * cos(theta)*sin(theta)\n"\
+        "          +     tzz * sin(theta)*sin(theta);\n"\
+        "    return t_tt;\n"\
+        "};\n"\
+        "\n"\
+        "float tp_sym_tensor_from_xyz(float theta, float phi,\n"\
+        "                             float txx, float txy, float txz,\n"\
+        "                             float tyy, float tyz){\n"\
+        "    float t_tp = 0.0;\n"\
+        "    t_tp = -txx * cos(phi)*sin(phi) * cos(theta)\n"\
+        "          + txy * cos(theta)\n"\
+        "           * (cos(phi)*cos(phi) - sin(phi)*sin(phi))\n"\
+        "          + txz * sin(phi) * sin(theta)\n"\
+        "          + tyy * cos(phi)*sin(phi) * cos(theta)\n"\
+        "          - tyz * cos(phi) * cos(theta);\n"\
+        "    return t_tp;\n"\
+        "};\n"\
+        "\n"\
+        "float pp_sym_tensor_from_xyz(float phi,\n"\
+        "                             float txx, float txy,\n"\
+        "                             float tyy){\n"\
+        "    float t_pp = 0.0;\n"\
+        "    t_pp =  txx*sin(phi)*sin(phi)\n"\
+        "      - 2.0*txy*cos(phi)*sin(phi)\n"\
+        "          + tyy*cos(phi)*cos(phi);\n"\
+        "    return t_pp;\n"\
+        "};\n"\
+        "\n"\
+        "/* symmetric tensor from cartecian coordinate to cylindrical coordinate */\n"\
+        "\n"\
+        "float ss_sym_tensor_from_xyz(float phi,\n"\
+        "                             float txx, float txy,\n"\
+        "                             float tyy){\n"\
+        "    float t_ss = 0.0;\n"\
+        "    t_ss =    txx * cos(phi)*cos(phi)\n"\
+        "        + 2.0*txy * cos(phi)*sin(phi)\n"\
+        "        +     tyy * sin(phi)*sin(phi);\n"\
+        "    return t_ss;\n"\
+        "};\n"\
+        "\n"\
+        "float sp_sym_tensor_from_xyz(float phi,\n"\
+        "                             float txx, float txy,\n"\
+        "                             float tyy){\n"\
+        "    float t_sp = 0.0;\n"\
+        "    t_sp = -txx * cos(phi)*sin(phi)\n"\
+        "          + txy * (cos(phi)*cos(phi) - sin(phi)*sin(phi))\n"\
+        "          + tyy * sin(phi)*cos(phi);\n"\
+        "    return t_sp;\n"\
+        "};\n"\
+        "\n"\
+        "float sz_sym_tensor_from_xyz(float phi,\n"\
+        "                             float txz,\n"\
+        "                             float tyz){\n"\
+        "    float t_sz = 0.0;\n"\
+        "    t_sz =  txz *  cos(phi)\n"\
+        "          + tyz *  sin(phi);\n"\
+        "    return t_sz;\n"\
+        "};\n"\
+        "\n"\
+        "float pz_sym_tensor_from_xyz(float phi,\n"\
+        "                             float txz,\n"\
+        "                             float tyz){\n"\
+        "    float t_pz = 0.0;\n"\
+        "    t_pz = -txz * sin(phi)\n"\
+        "          + tyz * cos(phi);\n"\
+        "    return t_pz;\n"\
+        "};\n"\
+        "\n"\
+        "/* antisymmetric tensor from cartecian coordinate to spherical coordinate */\n"\
+        "\n"\
+        "float rt_asym_tensor_from_xyz(float phi, float txy, float tzx, float tyz){\n"\
+        "    float t_rt = 0.0;\n"\
+        "    t_rt =  tzx * cos(phi)\n"\
+        "          - tyz * sin(phi);\n"\
+        "    return t_rt;\n"\
+        "};\n"\
+        "\n"\
+        "float pr_asym_tensor_from_xyz(float theta, float phi,\n"\
+        "                              float txy, float tzx, float tyz){\n"\
+        "    float t_pr = 0.0;\n"\
+        "    t_pr = -txy *            sin(theta)\n"\
+        "          + tzx * sin(phi) * cos(theta)\n"\
+        "          + tyz * cos(phi) * cos(theta);\n"\
+        "    return t_pr;\n"\
+        "};\n"\
+        "\n"\
+        "float tp_asym_tensor_from_xyz(float theta, float phi,\n"\
+        "                              float txy, float tzx, float tyz){\n"\
+        "    float t_tp = 0.0;\n"\
+        "    t_tp =  txy *            cos(theta)\n"\
+        "          + tzx * sin(phi) * sin(theta)\n"\
+        "          + tyz * cos(phi) * sin(theta);\n"\
+        "    return t_tp;\n"\
+        "};\n"\
+        "\n"\
+        "/* antisymmetric tensor from cartecian coordinate to cylindrical coordinate */\n"\
+        "\n"\
+        "float sp_asym_tensor_from_xyz(float txy){\n"\
+        "    float t_sp = txy;\n"\
+        "    return t_sp;\n"\
+        "};\n"\
+        "\n"\
+        "float zs_asym_tensor_from_xyz(float phi, float txy, float tzx, float tyz){\n"\
+        "    float t_zs = 0.0;\n"\
+        "    t_zs =  tzx * cos(phi)\n"\
+        "          - tyz * sin(phi);\n"\
+        "    return t_zs;\n"\
+        "};\n"\
+        "\n"\
+        "float pz_asym_tensor_from_xyz(float phi, float txy, float tzx, float tyz){\n"\
+        "    float t_pz = 0.0;\n"\
+        "    t_pz =  tzx * sin(phi)\n"\
+        "          + tyz * cos(phi);\n"\
+        "    return t_pz;\n"\
+        "};\n"\
+        "\n"
+    };
+    
+    long n = strlen(convert_one_tensor_from_xyz_frag_src);
+    char * src = alloc_string((long) n+1);
+    
+    strcpy(src, convert_one_tensor_from_xyz_frag_src);
+    return src;
+};
+
+char * load_convert_one_vector_frag(void){
+    const char  convert_one_vector_frag_src[]
+    = {
+        "/***********************************************************************\n"\
+        "!!  convert_one_vector.frag\n"\
+        "!!\n"\
+        "!!  Created by Hiroaki Matsui on Oct. 30, 2026\n"\
+        "!!  Copyright 2026 Dept. of Earth and Planetary Sciences, Tokyo Tech.\n"\
+        "!!\n"\
+        "!!*\n"\
+        "!!*      vr =  vx*sin(th)*cos(phi) + vy*sin(th)*sin(sin) + vz*cos(th)\n"\
+        "!!*      vt =  vx*cos(th)*cos(phi) + vy*cos(th)*sin(phi) - vz*sin(th)\n"\
+        "!!*      vp = -vx*sin(phi) +         vy*cos(phi)\n"\
+        "!!*\n"\
+        "!!*      vx =  vr*sin(th)*cos(phi) + vt*cos(th)*cos(phi) - vp*sin(phi)\n"\
+        "!!*      vy =  vr*sin(th)*sin(phi) + vt*cos(th)*sin(phi) + vp*cos(phi)\n"\
+        "!!*      vz =  vr*cos(th) -          vt*sin(th)\n"\
+        "!!*\n"\
+        "!!*   convert vector from certecian coordinate to cylindrical coordinate\n"\
+        "!!*      vs =  vx*cos(phi) + vy*sin(phi)\n"\
+        "!!*      vp = -vx*sin(phi) + vy*cos(phi)\n"\
+        "!!*      vz =             vz\n"\
+        "!!\n"\
+        "!!*      vx =  vs*cos(phi) - vp*sin(phi)\n"\
+        "!!*      vy =  vs*sin(phi) + vp*cos(phi)\n"\
+        "!!*      vz =             vz\n"\
+        "!!*\n"\
+        "!!*   convert vector from certecian coordinate to cylindrical coordinate\n"\
+        "!!*      vr =  vs*sin(th) + vz*cos(th)\n"\
+        "!!*      vt =  vs*cos(th) - vz*sin(th)\n"\
+        "!!*      vp =             vp\n"\
+        "!!*\n"\
+        "!!*      vs =  vr*sin(th) + vt*cos(th)\n"\
+        "!!*      vp =                          vp\n"\
+        "!!*      vz =  vr*cos(th) - vt*sin(th)\n"\
+        "!!*\n"\
+        " ***********************************************************************/\n"\
+        "\n"\
+        "/* vector components from cartecian coordinate to spherical coordinate */\n"\
+        "\n"\
+        "float r_vector_from_xyz(float theta, float phi,\n"\
+        "                        float v_x, float v_y, float v_z){\n"\
+        "    float v_r =  v_x * sin(theta)*cos(phi)\n"\
+        "               + v_y * sin(theta)*sin(phi)\n"\
+        "               + v_z * cos(theta);\n"\
+        "    return v_r;\n"\
+        "};\n"\
+        "\n"\
+        "float theta_vector_from_xyz(float theta, float phi,\n"\
+        "                            float v_x, float v_y, float v_z){\n"\
+        "    float v_t =  v_x * cos(theta) * cos(phi)\n"\
+        "               + v_y * cos(theta) * sin(phi)\n"\
+        "               - v_z * sin(phi);\n"\
+        "    return v_t;\n"\
+        "};\n"\
+        "\n"\
+        "float phi_vector_from_xyz(float phi,\n"\
+        "                          float v_x, float v_y){\n"\
+        "    float v_p = -v_x * sin(phi)\n"\
+        "               + v_y * cos(phi);\n"\
+        "    return v_p;\n"\
+        "};\n"\
+        "\n"\
+        "/*  vector components from cartecian coordinate to cylindrical coordinate */\n"\
+        "\n"\
+        "float s_vector_from_xyz(float phi,\n"\
+        "                        float v_x, float v_y){\n"\
+        "    float v_s =  v_x * cos(phi)\n"\
+        "               + v_y * sin(phi);\n"\
+        "    return v_s;\n"\
+        "};\n"\
+        "\n"\
+        "\n"\
+        "/* vector components from spherical coordinate to cartecian coordinate */\n"\
+        "\n"\
+        "float x_vector_from_sph(float theta, float phi,\n"\
+        "                        float v_r, float v_t, float v_p){\n"\
+        "    float v_x =  v_r * sin(theta) * cos(phi)\n"\
+        "               + v_t * cos(theta) * cos(phi)\n"\
+        "               - v_p * sin(phi);\n"\
+        "    return v_x;\n"\
+        "};\n"\
+        "\n"\
+        "float y_vector_from_sph(float theta, float phi,\n"\
+        "                        float v_r, float v_t, float v_p){\n"\
+        "    float v_y =  v_r * sin(theta) * sin(phi)\n"\
+        "               + v_t * cos(theta) * sin(phi)\n"\
+        "               + v_p * cos(phi);\n"\
+        "    return v_y;\n"\
+        "};\n"\
+        "\n"\
+        "float z_vector_from_sph(float theta,\n"\
+        "                        float v_r, float v_t){\n"\
+        "    float v_z =  v_r * cos(theta)\n"\
+        "               - v_t * sin(theta);\n"\
+        "    return v_z;\n"\
+        "};\n"\
+        "\n"\
+        "/* vector components from cylindrical coordinate to cartecian coordinate */\n"\
+        "\n"\
+        "float x_vector_from_cyl(float phi,\n"\
+        "                        float v_s, float v_p){\n"\
+        "    float v_x =  v_s * cos(phi)\n"\
+        "               - v_p * sin(phi);\n"\
+        "    return v_x;\n"\
+        "};\n"\
+        "\n"\
+        "float y_vector_from_cyl(float phi,\n"\
+        "                        float v_s, float v_p){\n"\
+        "    float v_y =  v_s * sin(phi)\n"\
+        "               + v_p * cos(phi);\n"\
+        "    return v_y;\n"\
+        "};\n"\
+        "\n"\
+        "\n"\
+        "/* vector components from spherical coordinate to cylindrical coordinate */\n"\
+        "\n"\
+        "float r_vector_from_cyl(float theta, float v_s, float v_z){\n"\
+        "    float v_r =  v_s * sin(theta)\n"\
+        "               + v_z * cos(theta);\n"\
+        "    return v_r;\n"\
+        "};\n"\
+        "\n"\
+        "float theta_vector_from_cyl(float theta, float v_s, float v_z){\n"\
+        "    float v_t =  v_s * cos(theta)\n"\
+        "               - v_z * sin(theta);\n"\
+        "    return v_t;\n"\
+        "};\n"\
+        "\n"\
+        "/* vector components from cylindrical coordinate to spherical coordinate */\n"\
+        "\n"\
+        "float s_vector_from_sph(float theta, float v_r, float v_t){\n"\
+        "    float v_s =  v_r * sin(theta)\n"\
+        "               + v_t * cos(theta);\n"\
+        "    return v_s;\n"\
+        "};\n"\
+        "\n"\
+        "\n"
+    };
+    
+    long n = strlen(convert_one_vector_frag_src);
+    char * src = alloc_string((long) n+1);
+    
+    strcpy(src, convert_one_vector_frag_src);
     return src;
 };
 
@@ -1815,6 +2494,665 @@ char * load_simple_texture_vert(void){
     char * src = alloc_string((long) n+1);
     
     strcpy(src, simple_texture_vert_src);
+    return src;
+};
+
+char * load_tensor_select_from_cyl_frag(void){
+    const char  tensor_select_from_cyl_frag_src[]
+    = {
+        "/*\n"\
+        "//  tensor_select_from_cyl.frag\n"\
+        "//\n"\
+        "//\n"\
+        "//  Created by Hiroaki Matsui on 10/30/26.\n"\
+        "//\n"\
+        "*/\n"\
+        "\n"\
+        "#define CYL_to_SS    0\n"\
+        "#define CYL_to_SP    1\n"\
+        "#define CYL_to_SZ    2\n"\
+        "#define CYL_to_PP    3\n"\
+        "#define CYL_to_PZ    4\n"\
+        "#define CYL_to_ZZ    5\n"\
+        "#define CYL_to_RR    6\n"\
+        "#define CYL_to_RT    7\n"\
+        "#define CYL_to_RP    8\n"\
+        "#define CYL_to_TT    9\n"\
+        "#define CYL_to_TP   10\n"\
+        "#define CYL_to_XX   11\n"\
+        "#define CYL_to_XY   12\n"\
+        "#define CYL_to_XZ   13\n"\
+        "#define CYL_to_YY   14\n"\
+        "#define CYL_to_YZ   15\n"\
+        "#define CYL_to_ZS   16\n"\
+        "#define CYL_to_PR   17\n"\
+        "#define CYL_to_ZX   18\n"\
+        "\n"\
+        "/* select tensor component from cylindrical coordinate */\n"\
+        "\n"\
+        "float pick_from_cyl_sym_tensor(uniform int id_pick,\n"\
+        "                               float theta, float phi,\n"\
+        "                               vec3 sym_t1, vec3 sym_t2){\n"\
+        "    float data = 0.0;\n"\
+        "    if      (id_pick == CYL_to_SS){\n"\
+        "        data = sym_t1.x;\n"\
+        "    }else if(id_pick == CYL_to_SP){\n"\
+        "        data = sym_t1.y;\n"\
+        "    }else if(id_pick == CYL_to_SZ){\n"\
+        "        data = sym_t1.z;\n"\
+        "    }else if(id_pick == CYL_to_PP){\n"\
+        "        data = sym_t2.x;\n"\
+        "    }else if(id_pick == CYL_to_PZ){\n"\
+        "        data = sym_t2.y;\n"\
+        "    }else if(id_pick == CYL_to_ZZ){\n"\
+        "        data = sym_t2.z;\n"\
+        "\n"\
+        "    }else if(id_pick == CYL_to_RR){\n"\
+        "        data = rr_sym_tensor_from_cyl(theta,\n"\
+        "                                      sym_t1.x, sym_t1.z,\n"\
+        "                                      sym_t2.z);\n"\
+        "    }else if(id_pick == CYL_to_RT){\n"\
+        "        data = rt_sym_tensor_from_cyl(theta,\n"\
+        "                                      sym_t1.x, sym_t1.z,\n"\
+        "                                      sym_t2.z);\n"\
+        "    }else if(id_pick == CYL_to_RP){\n"\
+        "        data = rp_sym_tensor_from_cyl(theta,\n"\
+        "                                      sym_t1.y,\n"\
+        "                                      sym_t2.y);\n"\
+        "    }else if(id_pick == CYL_to_TT){\n"\
+        "        data = tt_sym_tensor_from_cyl(theta,\n"\
+        "                                      sym_t1.x, sym_t1.z,\n"\
+        "                                      sym_t2.z);\n"\
+        "    }else if(id_pick == CYL_to_TP){\n"\
+        "        data = tp_sym_tensor_from_cyl(theta,\n"\
+        "                                      sym_t1.y,\n"\
+        "                                      sym_t2.y);\n"\
+        "\n"\
+        "    }else if(id_pick == CYL_to_XX){\n"\
+        "        data = xx_sym_tensor_from_cyl(phi,\n"\
+        "                                      sym_t1.x, sym_t1.y,\n"\
+        "                                      sym_t2.x);\n"\
+        "    }else if(id_pick == CYL_to_XY){\n"\
+        "        data = xy_sym_tensor_from_cyl(phi,\n"\
+        "                                      sym_t1.x, sym_t1.y,\n"\
+        "                                      sym_t2.x);\n"\
+        "    }else if(id_pick == CYL_to_XZ){\n"\
+        "        data = xz_sym_tensor_from_cyl(phi,\n"\
+        "                                      sym_t1.z,\n"\
+        "                                      sym_t2.y);\n"\
+        "    }else if(id_pick == CYL_to_YY){\n"\
+        "        data = yy_sym_tensor_from_cyl(phi,\n"\
+        "                                      sym_t1.x, sym_t1.y,\n"\
+        "                                      sym_t2.x);\n"\
+        "    }else if(id_pick == CYL_to_YZ){\n"\
+        "        data = yz_sym_tensor_from_cyl(phi,\n"\
+        "                                      sym_t1.z,\n"\
+        "                                      sym_t2.y);\n"\
+        "    }else{\n"\
+        "        data = 0.0;\n"\
+        "    }\n"\
+        "    return data;\n"\
+        "}\n"\
+        "\n"\
+        "float pick_from_cyl_asym_tensor(uniform int id_pick,\n"\
+        "                               float theta, float phi,\n"\
+        "                               vec3 asym_t1){\n"\
+        "    float data = 0.0;\n"\
+        "    if      (id_pick == CYL_to_SP){\n"\
+        "        data = asym_t1.x;\n"\
+        "    }else if(id_pick == CYL_to_SZ){\n"\
+        "        data = asym_t1.y;\n"\
+        "    }else if(id_pick == CYL_to_PZ){\n"\
+        "        data = asym_t1.z;\n"\
+        "\n"\
+        "    }else if(id_pick == CYL_to_RT){\n"\
+        "        data = asym_t1.y;\n"\
+        "    }else if(id_pick == CYL_to_RP){\n"\
+        "        data = pr_asym_tensor_from_cyl(theta, asym_t1.x, asym_t1.z);\n"\
+        "    }else if(id_pick == CYL_to_TP){\n"\
+        "        data = tp_asym_tensor_from_cyl(theta, asym_t1.x, asym_t1.z);\n"\
+        "\n"\
+        "    }else if(id_pick == CYL_to_XY){\n"\
+        "        data = asym_t1.x;\n"\
+        "    }else if(id_pick == CYL_to_XZ){\n"\
+        "        data = zx_asym_tensor_from_cyl(phi, asym_t1.y, asym_t1.z);\n"\
+        "    }else if(id_pick == CYL_to_YZ){\n"\
+        "        data = yz_asym_tensor_from_cyl(phi, asym_t1.y, asym_t1.z);\n"\
+        "    }else{\n"\
+        "        data = 0.0;\n"\
+        "    }\n"\
+        "    return data;\n"\
+        "}\n"\
+        "\n"\
+        "\n"
+    };
+    
+    long n = strlen(tensor_select_from_cyl_frag_src);
+    char * src = alloc_string((long) n+1);
+    
+    strcpy(src, tensor_select_from_cyl_frag_src);
+    return src;
+};
+
+char * load_tensor_select_from_sph_frag(void){
+    const char  tensor_select_from_sph_frag_src[]
+    = {
+        "/*\n"\
+        "//  tensor_select_from_sph.frag\n"\
+        "//\n"\
+        "//\n"\
+        "//  Created by Hiroaki Matsui on 10/30/26.\n"\
+        "//\n"\
+        "*/\n"\
+        "\n"\
+        "#define SPH_to_RR    0\n"\
+        "#define SPH_to_RT    1\n"\
+        "#define SPH_to_RP    2\n"\
+        "#define SPH_to_TT    3\n"\
+        "#define SPH_to_TP    4\n"\
+        "#define SPH_to_PP    5\n"\
+        "#define SPH_to_SS    6\n"\
+        "#define SPH_to_SP    7\n"\
+        "#define SPH_to_SZ    8\n"\
+        "#define SPH_to_PZ    9\n"\
+        "#define SPH_to_ZZ   10\n"\
+        "#define SPH_to_XX   11\n"\
+        "#define SPH_to_XY   12\n"\
+        "#define SPH_to_XZ   13\n"\
+        "#define SPH_to_YY   14\n"\
+        "#define SPH_to_YZ   15\n"\
+        "#define SPH_to_PR   16\n"\
+        "#define SPH_to_ZS   17\n"\
+        "#define SPH_to_ZX   18\n"\
+        "\n"\
+        "/* select tensor component from cylindrical coordinate */\n"\
+        "\n"\
+        "float pick_from_sph_sym_tensor(uniform int id_pick,\n"\
+        "                               float theta, float phi,\n"\
+        "                               vec3 sym_t1, vec3 sym_t2){\n"\
+        "    float data = 0.0;\n"\
+        "    if      (id_pick == SPH_to_RR){\n"\
+        "        data = sym_t1.x;\n"\
+        "    }else if(id_pick == SPH_to_RT){\n"\
+        "        data = sym_t1.y;\n"\
+        "    }else if(id_pick == SPH_to_RP){\n"\
+        "        data = sym_t1.z;\n"\
+        "    }else if(id_pick == SPH_to_TT){\n"\
+        "        data = sym_t2.x;\n"\
+        "    }else if(id_pick == SPH_to_TP){\n"\
+        "        data = sym_t2.y;\n"\
+        "    }else if(id_pick == SPH_to_PP){\n"\
+        "        data = sym_t2.z;\n"\
+        "\n"\
+        "    }else if(id_pick == SPH_to_SS){\n"\
+        "        data = ss_sym_tensor_from_sph(theta,\n"\
+        "                                      sym_t1.x, sym_t1.y,\n"\
+        "                                      sym_t2.x);\n"\
+        "    }else if(id_pick == SPH_to_SP){\n"\
+        "        data = sp_sym_tensor_from_sph(theta,\n"\
+        "                                      sym_t1.z,\n"\
+        "                                      sym_t2.y);\n"\
+        "    }else if(id_pick == SPH_to_SZ){\n"\
+        "        data = sz_sym_tensor_from_sph(theta,\n"\
+        "                                      sym_t1.x, sym_t1.y,\n"\
+        "                                      sym_t2.x);\n"\
+        "    }else if(id_pick == SPH_to_PZ){\n"\
+        "        data = pz_sym_tensor_from_sph(theta,\n"\
+        "                                      sym_t1.x, sym_t1.y, sym_t1.z,\n"\
+        "                                      sym_t2.x, sym_t2.y, sym_t2.z);\n"\
+        "    }else if(id_pick == SPH_to_ZZ){\n"\
+        "        data = zz_sym_tensor_from_sph(phi,\n"\
+        "                                      sym_t1.x, sym_t1.y,\n"\
+        "                                      sym_t2.x);\n"\
+        "\n"\
+        "    }else if(id_pick == SPH_to_XX){\n"\
+        "        data = xx_sym_tensor_from_sph(theta, phi,\n"\
+        "                                      sym_t1.x, sym_t1.y, sym_t1.z,\n"\
+        "                                      sym_t2.x, sym_t2.y, sym_t2.z);\n"\
+        "    }else if(id_pick == SPH_to_XY){\n"\
+        "        data = xy_sym_tensor_from_sph(theta, phi,\n"\
+        "                                      sym_t1.x, sym_t1.y, sym_t1.z,\n"\
+        "                                      sym_t2.x, sym_t2.y, sym_t2.z);\n"\
+        "    }else if(id_pick == SPH_to_XZ){\n"\
+        "        data = xz_sym_tensor_from_sph(theta, phi,\n"\
+        "                                      sym_t1.x, sym_t1.y, sym_t1.z,\n"\
+        "                                      sym_t2.x, sym_t2.y);\n"\
+        "    }else if(id_pick == SPH_to_YY){\n"\
+        "        data = yy_sym_tensor_from_sph(theta, phi,\n"\
+        "                                      sym_t1.x, sym_t1.y, sym_t1.z,\n"\
+        "                                      sym_t2.x, sym_t2.y, sym_t2.z);\n"\
+        "    }else if(id_pick == SPH_to_YZ){\n"\
+        "        data = yz_sym_tensor_from_sph(theta, phi,\n"\
+        "                                      sym_t1.x, sym_t1.y, sym_t1.z,\n"\
+        "                                      sym_t2.x, sym_t2.y);\n"\
+        "    }else{\n"\
+        "        data = 0.0;\n"\
+        "    }\n"\
+        "    return data;\n"\
+        "}\n"\
+        "\n"\
+        "float pick_from_sph_asym_tensor(uniform int id_pick,\n"\
+        "                                float theta, float phi,\n"\
+        "                                vec3 asym_t1){\n"\
+        "    float data = 0.0;\n"\
+        "    if      (id_pick == SPH_to_RT){\n"\
+        "        data = asym_t1.x;\n"\
+        "    }else if(id_pick == SPH_to_RP){\n"\
+        "        data = asym_t1.y;\n"\
+        "    }else if(id_pick == SPH_to_TP){\n"\
+        "        data = asym_t1.z;\n"\
+        "\n"\
+        "    }else if(id_pick == SPH_to_SP){\n"\
+        "        data = sp_asym_tensor_from_sph(theta, asym_t1.y, asym_t1.z);\n"\
+        "    }else if(id_pick == SPH_to_SZ){\n"\
+        "        data = asym_t1.x;\n"\
+        "    }else if(id_pick == SPH_to_PZ){\n"\
+        "        data = pz_asym_tensor_from_sph(theta, asym_t1.y, asym_t1.z);\n"\
+        "\n"\
+        "    }else if(id_pick == SPH_to_XY){\n"\
+        "        data = xy_asym_tensor_from_sph(theta, asym_t1.y, asym_t1.z);\n"\
+        "    }else if(id_pick == SPH_to_XZ){\n"\
+        "        data = zx_asym_tensor_from_sph(theta, phi,\n"\
+        "                                      asym_t1.x, asym_t1.y, asym_t1.z);\n"\
+        "    }else if(id_pick == SPH_to_YZ){\n"\
+        "        data = yz_asym_tensor_from_sph(theta, phi,\n"\
+        "                                      asym_t1.x, asym_t1.y, asym_t1.z);\n"\
+        "    }else{\n"\
+        "        data = 0.0;\n"\
+        "    }\n"\
+        "    return data;\n"\
+        "}\n"\
+        "\n"\
+        "\n"
+    };
+    
+    long n = strlen(tensor_select_from_sph_frag_src);
+    char * src = alloc_string((long) n+1);
+    
+    strcpy(src, tensor_select_from_sph_frag_src);
+    return src;
+};
+
+char * load_tensor_select_from_xyz_frag(void){
+    const char  tensor_select_from_xyz_frag_src[]
+    = {
+        "/*\n"\
+        "//  tensor_select_from_xyz.frag\n"\
+        "//\n"\
+        "//\n"\
+        "//  Created by Hiroaki Matsui on 10/30/26.\n"\
+        "//\n"\
+        "*/\n"\
+        "\n"\
+        "#define XYZ_to_XX    0\n"\
+        "#define XYZ_to_XY    1\n"\
+        "#define XYZ_to_XZ    2\n"\
+        "#define XYZ_to_YY    3\n"\
+        "#define XYZ_to_YZ    4\n"\
+        "#define XYZ_to_ZZ    5\n"\
+        "#define XYZ_to_RR    6\n"\
+        "#define XYZ_to_RT    7\n"\
+        "#define XYZ_to_RP    8\n"\
+        "#define XYZ_to_TT    9\n"\
+        "#define XYZ_to_TP   10\n"\
+        "#define XYZ_to_PP   11\n"\
+        "#define XYZ_to_SS   12\n"\
+        "#define XYZ_to_SP   13\n"\
+        "#define XYZ_to_SZ   14\n"\
+        "#define XYZ_to_PZ   15\n"\
+        "#define XYZ_to_ZX   16\n"\
+        "#define XYZ_to_PR   17\n"\
+        "#define XYZ_to_ZS   18\n"\
+        "\n"\
+        "/* select tensor component from cartesian coordinate */\n"\
+        "\n"\
+        "float pick_from_xyz_sym_tensor(uniform int id_pick,\n"\
+        "                               float theta, float phi,\n"\
+        "                               vec3 sym_t1, vec3 sym_t2){\n"\
+        "    float data = 0.0;\n"\
+        "    if      (id_pick == XYZ_to_XX){\n"\
+        "        data = sym_t1.x;\n"\
+        "    }else if(id_pick == XYZ_to_XY){\n"\
+        "        data = sym_t1.y;\n"\
+        "    }else if(id_pick == XYZ_to_XZ){\n"\
+        "        data = sym_t1.z;\n"\
+        "    }else if(id_pick == XYZ_to_YY){\n"\
+        "        data = sym_t2.x;\n"\
+        "    }else if(id_pick == XYZ_to_YZ){\n"\
+        "        data = sym_t2.y;\n"\
+        "    }else if(id_pick == XYZ_to_ZZ){\n"\
+        "        data = sym_t2.z;\n"\
+        "\n"\
+        "    }else if(id_pick == XYZ_to_RR){\n"\
+        "        data = rr_sym_tensor_from_xyz(theta, phi,\n"\
+        "                                      sym_t1.x, sym_t1.y, sym_t1.z,\n"\
+        "                                      sym_t2.x, sym_t2.y, sym_t2.z);\n"\
+        "    }else if(id_pick == XYZ_to_RT){\n"\
+        "        data = rt_sym_tensor_from_xyz(theta, phi,\n"\
+        "                                      sym_t1.x, sym_t1.y, sym_t1.z,\n"\
+        "                                      sym_t2.x, sym_t2.y, sym_t2.z);\n"\
+        "    }else if(id_pick == XYZ_to_RP){\n"\
+        "        data = rp_sym_tensor_from_xyz(theta, phi,\n"\
+        "                                      sym_t1.x, sym_t1.y, sym_t1.z,\n"\
+        "                                      sym_t2.x, sym_t2.y);\n"\
+        "    }else if(id_pick == XYZ_to_TT){\n"\
+        "        data = tt_sym_tensor_from_xyz(theta, phi,\n"\
+        "                                      sym_t1.x, sym_t1.y, sym_t1.z,\n"\
+        "                                      sym_t2.x, sym_t2.y, sym_t2.z);\n"\
+        "    }else if(id_pick == XYZ_to_TP){\n"\
+        "        data = tp_sym_tensor_from_xyz(theta, phi,\n"\
+        "                                      sym_t1.x, sym_t1.y, sym_t1.z,\n"\
+        "                                      sym_t2.x, sym_t2.y);\n"\
+        "    }else if(id_pick == XYZ_to_PP){\n"\
+        "        data = pp_sym_tensor_from_xyz(phi, sym_t1.x, sym_t1.y,\n"\
+        "                                      sym_t2.x);\n"\
+        "    }else if(id_pick == XYZ_to_SS){\n"\
+        "        data = ss_sym_tensor_from_xyz(phi,\n"\
+        "                                      sym_t1.x, sym_t1.y,\n"\
+        "                                      sym_t2.x);\n"\
+        "    }else if(id_pick == XYZ_to_SP){\n"\
+        "        data = sp_sym_tensor_from_xyz(phi,\n"\
+        "                                      sym_t1.x, sym_t1.y,\n"\
+        "                                      sym_t2.x);\n"\
+        "    }else if(id_pick == XYZ_to_SZ){\n"\
+        "        data = sz_sym_tensor_from_xyz(phi,\n"\
+        "                                      sym_t1.z,\n"\
+        "                                      sym_t2.y);\n"\
+        "    }else if(id_pick == XYZ_to_PZ){\n"\
+        "        data = pz_sym_tensor_from_xyz(phi,\n"\
+        "                                      sym_t1.z,\n"\
+        "                                      sym_t2.y);\n"\
+        "    }else{\n"\
+        "        data = 0.0;\n"\
+        "    }\n"\
+        "    return data;\n"\
+        "}\n"\
+        "\n"\
+        "float pick_from_xyz_asym_tensor(uniform int id_pick,\n"\
+        "                                float theta, float phi,\n"\
+        "                                vec3 asym_t1){\n"\
+        "    float data = 0.0;\n"\
+        "    if      (id_pick == XYZ_to_XY){\n"\
+        "        data = asym_t1.x;\n"\
+        "    }else if(id_pick == XYZ_to_XZ){\n"\
+        "        data = asym_t1.z;\n"\
+        "    }else if(id_pick == XYZ_to_YZ){\n"\
+        "        data = asym_t1.y;\n"\
+        "\n"\
+        "    }else if(id_pick == XYZ_to_RT){\n"\
+        "        data = rt_asym_tensor_from_xyz(phi, asym_t1.x, asym_t1.y, asym_t1.z);\n"\
+        "    }else if(id_pick == XYZ_to_RP){\n"\
+        "        data = pr_asym_tensor_from_xyz(theta, phi, asym_t1.x, asym_t1.y, asym_t1.z);\n"\
+        "    }else if(id_pick == XYZ_to_TP){\n"\
+        "        data = tp_asym_tensor_from_xyz(theta, phi, asym_t1.x, asym_t1.y, asym_t1.z);\n"\
+        "\n"\
+        "    }else if(id_pick == XYZ_to_SP){\n"\
+        "        data = asym_t1.x;\n"\
+        "    }else if(id_pick == XYZ_to_SZ){\n"\
+        "        data = zs_asym_tensor_from_xyz(phi, asym_t1.x, asym_t1.y, asym_t1.z);\n"\
+        "    }else if(id_pick == XYZ_to_PZ){\n"\
+        "        data = pz_asym_tensor_from_xyz(phi, asym_t1.x, asym_t1.y, asym_t1.z);\n"\
+        "    }else{\n"\
+        "        data = 0.0;\n"\
+        "    }\n"\
+        "    return data;\n"\
+        "}\n"\
+        "\n"\
+        "\n"\
+        "\n"\
+        "\n"
+    };
+    
+    long n = strlen(tensor_select_from_xyz_frag_src);
+    char * src = alloc_string((long) n+1);
+    
+    strcpy(src, tensor_select_from_xyz_frag_src);
+    return src;
+};
+
+char * load_vector_component_select_frag(void){
+    const char  vector_component_select_frag_src[]
+    = {
+        "/*\n"\
+        "//  vector_component_select.frag\n"\
+        "//\n"\
+        "//\n"\
+        "//  Created by Hiroaki Matsui on 10/30/26.\n"\
+        "//\n"\
+        "*/\n"\
+        "\n"\
+        "#define SPH_to_R    0\n"\
+        "#define SPH_to_T    1\n"\
+        "#define SPH_to_P    2\n"\
+        "#define SPH_to_S    3\n"\
+        "#define SPH_to_Z    4\n"\
+        "#define SPH_to_X    5\n"\
+        "#define SPH_to_Y    6\n"\
+        "#define SPH_to_MAG  7\n"\
+        "\n"\
+        "#define CYL_to_S    0\n"\
+        "#define CYL_to_P    1\n"\
+        "#define CYL_to_Z    2\n"\
+        "#define CYL_to_R    3\n"\
+        "#define CYL_to_T    4\n"\
+        "#define CYL_to_X    5\n"\
+        "#define CYL_to_Y    6\n"\
+        "#define CYL_to_MAG  7\n"\
+        "\n"\
+        "#define XYZ_to_X    0\n"\
+        "#define XYZ_to_Y    1\n"\
+        "#define XYZ_to_Z    2\n"\
+        "#define XYZ_to_R    3\n"\
+        "#define XYZ_to_T    4\n"\
+        "#define XYZ_to_P    5\n"\
+        "#define XYZ_to_S    6\n"\
+        "#define XYZ_to_MAG  7\n"\
+        "\n"\
+        "/* vector to cartecian coordinate */\n"\
+        "\n"\
+        "vec3 xyz_vector_from_sph(float theta, float phi, vec3 v_sph){\n"\
+        "    vec3 v_xyz;\n"\
+        "    v_xyz.x = x_vector_from_sph(theta, phi, v_sph.x, v_sph.y, v_sph.z);\n"\
+        "    v_xyz.y = y_vector_from_sph(theta, phi, v_sph.x, v_sph.y, v_sph.z);\n"\
+        "    v_xyz.z = z_vector_from_sph(theta, v_sph.x, v_sph.y);\n"\
+        "    return v_xyz;\n"\
+        "}\n"\
+        "\n"\
+        "vec3 xyz_vector_from_cyl(float phi, vec3 v_cyl){\n"\
+        "    vec3 v_xyz;\n"\
+        "    v_xyz.x = x_vector_from_cyl(phi, v_cyl.x, v_cyl.y);\n"\
+        "    v_xyz.y = y_vector_from_cyl(phi, v_cyl.x, v_cyl.y);\n"\
+        "    v_xyz.z = v_cyl.z;\n"\
+        "    return v_xyz;\n"\
+        "}\n"\
+        "\n"\
+        "\n"\
+        "\n"\
+        "/* select vector component from spherical coordinate */\n"\
+        "\n"\
+        "float pick_from_sph_vector(uniform int id_pick,\n"\
+        "                           float theta, float phi, vec3 v_sph){\n"\
+        "    float data = 0.0;\n"\
+        "    if      (id_pick == SPH_to_R){\n"\
+        "        data = v_sph.x;\n"\
+        "    }else if(id_pick == SPH_to_T){\n"\
+        "        data = v_sph.y;\n"\
+        "    }else if(id_pick == SPH_to_P){\n"\
+        "        data = v_sph.z;\n"\
+        "\n"\
+        "    }else if(id_pick == SPH_to_S){\n"\
+        "        data = s_vector_from_sph(theta, v_sph.x, v_sph.y);\n"\
+        "    }else if(id_pick == SPH_to_Z){\n"\
+        "        data = z_vector_from_sph(theta, v_sph.x, v_sph.y);\n"\
+        "\n"\
+        "    }else if(id_pick == SPH_to_X){\n"\
+        "        data = x_vector_from_sph(theta, phi, v_sph.x, v_sph.y, v_sph.z);\n"\
+        "    }else if(id_pick == SPH_to_Y){\n"\
+        "        data = y_vector_from_sph(theta, phi, v_sph.x, v_sph.y, v_sph.z);\n"\
+        "\n"\
+        "    }else if(id_pick == SPH_to_MAG){\n"\
+        "        data = length(v_sph);\n"\
+        "    }else{\n"\
+        "        data = 0.0;\n"\
+        "    }\n"\
+        "    return data;\n"\
+        "}\n"\
+        "\n"\
+        "\n"\
+        "float pick_from_cyl_vector(uniform int id_pick,\n"\
+        "                           float theta, float phi, vec3 v_cyl){\n"\
+        "    float data = 0.0;\n"\
+        "    if      (id_pick == CYL_to_S){\n"\
+        "        data = v_cyl.x;\n"\
+        "    }else if(id_pick == CYL_to_P){\n"\
+        "        data = v_cyl.y;\n"\
+        "    }else if(id_pick == CYL_to_Z){\n"\
+        "        data = v_cyl.z;\n"\
+        "\n"\
+        "    }else if(id_pick == CYL_to_R){\n"\
+        "        data = r_vector_from_cyl(theta, v_cyl.x, v_cyl.z);\n"\
+        "    }else if(id_pick == CYL_to_T){\n"\
+        "        data = theta_vector_from_cyl(theta, v_cyl.x, v_cyl.z);\n"\
+        "\n"\
+        "    }else if(id_pick == CYL_to_X){\n"\
+        "        data = x_vector_from_cyl(phi, v_cyl.x, v_cyl.y);\n"\
+        "    }else if(id_pick == CYL_to_Y){\n"\
+        "        data = y_vector_from_cyl(phi, v_cyl.x, v_cyl.y);\n"\
+        "\n"\
+        "    }else if(id_pick == CYL_to_MAG){\n"\
+        "        data = length(v_cyl);\n"\
+        "    }else{\n"\
+        "        data = 0.0;\n"\
+        "    }\n"\
+        "    return data;\n"\
+        "}\n"\
+        "\n"\
+        "\n"\
+        "float pick_from_xyz_vector(uniform int id_pick,\n"\
+        "                           float theta, float phi, vec3 v_xyz){\n"\
+        "    float data = 0.0;\n"\
+        "    if      (id_pick == XYZ_to_X){\n"\
+        "        data = v_xyz.x;\n"\
+        "    }else if(id_pick == XYZ_to_Y){\n"\
+        "        data = v_xyz.y;\n"\
+        "    }else if(id_pick == XYZ_to_Z){\n"\
+        "        data = v_xyz.z;\n"\
+        "\n"\
+        "    }else if(id_pick == XYZ_to_R){\n"\
+        "        data = r_vector_from_xyz(theta, phi,\n"\
+        "                                 v_xyz.x, v_xyz.y, v_xyz.z);\n"\
+        "    }else if(id_pick == XYZ_to_T){\n"\
+        "        data = theta_vector_from_xyz(theta, phi,\n"\
+        "                                     v_xyz.x, v_xyz.y, v_xyz.z);\n"\
+        "   }else if(id_pick == XYZ_to_P){\n"\
+        "        data = phi_vector_from_xyz(phi, v_xyz.x, v_xyz.y);\n"\
+        "\n"\
+        "    }else if(id_pick == XYZ_to_S){\n"\
+        "        data = s_vector_from_xyz(phi, v_xyz.x, v_xyz.y);\n"\
+        "\n"\
+        "    }else if(id_pick == XYZ_to_MAG){\n"\
+        "        data = length(v_xyz);\n"\
+        "    }else{\n"\
+        "        data = 0.0;\n"\
+        "    }\n"\
+        "    return data;\n"\
+        "}\n"\
+        "\n"\
+        "\n"\
+        "\n"
+    };
+    
+    long n = strlen(vector_component_select_frag_src);
+    char * src = alloc_string((long) n+1);
+    
+    strcpy(src, vector_component_select_frag_src);
+    return src;
+};
+
+char * load_vector_tensor_select_frag(void){
+    const char  vector_tensor_select_frag_src[]
+    = {
+        "/*\n"\
+        "//  vector_tensor_select.frag\n"\
+        "//\n"\
+        "//\n"\
+        "//  Created by Hiroaki Matsui on 10/30/26.\n"\
+        "//\n"\
+        "*/\n"\
+        "\n"\
+        "#define XYZ_COORDINATE    0\n"\
+        "#define SPH_COORDINATE    1\n"\
+        "#define CYL_COORDINATE    2\n"\
+        "\n"\
+        "/* select conversion by coordinate */\n"\
+        "\n"\
+        "vec3 vector_in_xyz(uniform int id_coordinate,\n"\
+        "                     uniform int id_pick,\n"\
+        "                     float theta, float phi,\n"\
+        "                     vec3 vector){\n"\
+        "    vec3 v_xyz = 0.0;\n"\
+        "    if      (id_coordinate == SPH_COORDINATE){\n"\
+        "        v_xyz = xyz_vector_from_sph(theta, phi, vector);\n"\
+        "    }else if(id_coordinate == CYL_COORDINATE){\n"\
+        "        v_xyz = xyz_vector_from_cyl(phi, vector);\n"\
+        "    }else if(id_coordinate == XYZ_COORDINATE){\n"\
+        "        v_xyz = vector;\n"\
+        "    };\n"\
+        "    return v_xyz;\n"\
+        "}\n"\
+        "\n"\
+        "\n"\
+        "float pick_from_vector(uniform int id_coordinate,\n"\
+        "                       uniform int id_pick,\n"\
+        "                       float theta, float phi,\n"\
+        "                       vec3 vector){\n"\
+        "    float data = 0.0;\n"\
+        "    if      (id_coordinate == SPH_COORDINATE){\n"\
+        "        data = pick_from_sph_vector(id_pick, theta, phi, vector);\n"\
+        "    }else if(id_coordinate == CYL_COORDINATE){\n"\
+        "        data = pick_from_cyl_vector(id_pick, theta, phi, vector);\n"\
+        "    }else if(id_coordinate == XYZ_COORDINATE){\n"\
+        "        data = pick_from_xyz_vector(id_pick, theta, phi, vector);\n"\
+        "    };\n"\
+        "    return data;\n"\
+        "}\n"\
+        "\n"\
+        "float pick_from_sym_tensor(uniform int id_coordinate,\n"\
+        "                           uniform int id_pick,\n"\
+        "                           float theta, float phi,\n"\
+        "                           vec3 sym_t1, vec3 sym_t2){\n"\
+        "    float data = 0.0;\n"\
+        "    if      (id_coordinate == SPH_COORDINATE){\n"\
+        "        data = pick_from_sph_sym_tensor(id_pick, theta, phi, sym_t1, sym_t2);\n"\
+        "    }else if(id_coordinate == CYL_COORDINATE){\n"\
+        "        data = pick_from_cyl_sym_tensor(id_pick, theta, phi, sym_t1, sym_t2);\n"\
+        "    }else if(id_coordinate == XYZ_COORDINATE){\n"\
+        "        data = pick_from_xyz_sym_tensor(id_pick, theta, phi, sym_t1, sym_t2);\n"\
+        "    };\n"\
+        "    return data;\n"\
+        "}\n"\
+        "\n"\
+        "float pick_from_asym_tensor(uniform int id_coordinate,\n"\
+        "                            uniform int id_pick,\n"\
+        "                            float theta, float phi,\n"\
+        "                            vec3 asym_t1){\n"\
+        "    float data = 0.0;\n"\
+        "    if      (id_coordinate == SPH_COORDINATE){\n"\
+        "        data = pick_from_sph_asym_tensor(id_pick, theta, phi, asym_t1);\n"\
+        "    }else if(id_coordinate == CYL_COORDINATE){\n"\
+        "        data = pick_from_cyl_asym_tensor(id_pick, theta, phi, asym_t1);\n"\
+        "    }else if(id_coordinate == XYZ_COORDINATE){\n"\
+        "        data = pick_from_xyz_asym_tensor(id_pick, theta, phi, asym_t1);\n"\
+        "    };\n"\
+        "    return data;\n"\
+        "}\n"\
+        "\n"
+    };
+    
+    long n = strlen(vector_tensor_select_frag_src);
+    char * src = alloc_string((long) n+1);
+    
+    strcpy(src, vector_tensor_select_frag_src);
     return src;
 };
 

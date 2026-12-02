@@ -38,6 +38,12 @@ void alloc_viz_node_s(struct psf_data *psf_s){
         exit(0);
     }
     
+    psf_s->angle_viz = (double *)malloc(ITWO*psf_s->nnod_viz*sizeof(double));
+    if(psf_s->angle_viz  == NULL){
+        printf("malloc error for psf_s->angle_viz \n");
+        exit(0);
+    }
+
 	psf_s->inod_viz = (long *)calloc(psf_s->nnod_viz,sizeof(long));
     if(psf_s->inod_viz  == NULL){
         printf("malloc error for psf_s->inod_viz \n");
@@ -81,15 +87,22 @@ void alloc_psf_field_name_c(struct psf_data *psf_s){
         printf("malloc error for psf_s->ncomp \n");
         exit(0);
     }
+    
 	psf_s->istack_comp = (long *)calloc(psf_s->nfield+1,sizeof(long));
-    if(psf_s->ncomp  == NULL){
-        printf("malloc error for psf_s->ncomp \n");
+    if(psf_s->istack_comp  == NULL){
+        printf("malloc error for psf_s->istack_comp \n");
+        exit(0);
+    }
+    
+	psf_s->istack_pick = (long *)calloc(psf_s->nfield+1,sizeof(long));
+    if(psf_s->istack_pick  == NULL){
+        printf("malloc error for psf_s->istack_pick \n");
         exit(0);
     }
     
 	psf_s->id_coord =    (int *)calloc(psf_s->nfield,sizeof(int));
-    if(psf_s->ncomp  == NULL){
-        printf("malloc error for psf_s->ncomp \n");
+    if(psf_s->id_coord  == NULL){
+        printf("malloc error for psf_s->id_coord \n");
         exit(0);
     }
 	
@@ -135,12 +148,11 @@ void dealloc_psf_color_data_c(struct psf_data *psf_s){
 
 
 void alloc_psf_data_s(struct psf_data *psf_s){
-    long num;
-	/* allocate memory  d_amp[node #][field]*/
-    num = psf_s->nfield * psf_s->nnod_viz;
-	psf_s->d_amp = (double *)malloc(num*sizeof(double));
-    if(psf_s->d_amp  == NULL){
-        printf("malloc error for psf_s->d_amp \n");
+
+/* allocate memory for picked compoennt d_pick[node #] */
+	psf_s->d_pick = (double *)malloc(psf_s->nnod_viz*sizeof(double));
+    if(psf_s->d_pick  == NULL){
+        printf("malloc error for psf_s->d_pick \n");
         exit(0);
     }
 
@@ -168,16 +180,15 @@ void alloc_psf_data_s(struct psf_data *psf_s){
         exit(0);
     }
 
-
-	psf_s->amp_min = (double *)calloc(psf_s->nfield,sizeof(double));
-    if(psf_s->amp_min  == NULL){
-        printf("malloc error for psf_s->amp_min \n");
+	psf_s->pick_min = (double *)calloc(psf_s->npicktot,sizeof(double));
+    if(psf_s->pick_min  == NULL){
+        printf("malloc error for psf_s->pick_min \n");
         exit(0);
     }
 
-	psf_s->amp_max = (double *)calloc(psf_s->nfield,sizeof(double));
-    if(psf_s->amp_max  == NULL){
-        printf("malloc error for psf_s->amp_max \n");
+	psf_s->pick_max = (double *)calloc(psf_s->npicktot,sizeof(double));
+    if(psf_s->pick_max  == NULL){
+        printf("malloc error for psf_s->pick_max \n");
         exit(0);
     }
 	return;
@@ -187,14 +198,16 @@ void dealloc_psf_field_data_c(struct psf_data *psf_s){
 	free(psf_s->d_nod);
 	free(psf_s->ncomp);
 	free(psf_s->istack_comp);
+	free(psf_s->istack_pick);
     free(psf_s->id_coord);
 	
     int i;
 	for(i = 0; i < psf_s->nfield; i++) free(psf_s->data_name[i]);
 	free(psf_s->data_name);
     
-    psf_s->nfield = 0;
+    psf_s->nfield =   0;
     psf_s->ncomptot = 0;
+    psf_s->npicktot = 0;
 	return;
 };
 
@@ -204,16 +217,17 @@ void dealloc_psf_data_s(struct psf_data *psf_s){
 	free(psf_s->d_ave);
 	free(psf_s->d_max);
 	free(psf_s->d_min);
-	free(psf_s->amp_max);
-	free(psf_s->amp_min);
+	free(psf_s->pick_max);
+	free(psf_s->pick_min);
 	
-	free(psf_s->d_amp);
+	free(psf_s->d_pick);
 	return;
 };
 
 void dealloc_viz_node_s(struct psf_data *psf_s){
     free(psf_s->inod_viz);
     free(psf_s->xyzw_viz);
+    free(psf_s->angle_viz);
 }
 void dealloc_viz_ele_s(struct psf_data *psf_s){
     int i;
@@ -368,6 +382,23 @@ void copy_vtk_list_2_udt_data(struct psf_data *viz_copied, struct vtk_field *vtk
 	return;
 }
 
+long count_total_picked_udt_field(long nfield, long *ncomp, long *istack_pick){
+    long i;
+    int npick;
+    istack_pick[0] = 0;
+    for (i = 0; i < nfield; i++){
+        if     (ncomp[i] == 1){npick = NPICK_SCALAR;}
+        else if(ncomp[i] == 3){npick = NPICK_VECTOR;}
+        else if(ncomp[i] == 4){npick = NPICK_ASYM_TENSOR;}
+        else if(ncomp[i] == 6){npick = NPICK_SYM_TENSOR;};
+
+        istack_pick[i+1] = npick + istack_pick[i];
+    };
+    return istack_pick[nfield];
+};
+
+ 
+ 
 void check_psf_read(struct psf_data *psf_s){
 	int i;
 	
@@ -419,7 +450,7 @@ void check_psf_read(struct psf_data *psf_s){
 	
 }
 
-void compare_psf_data(struct psf_data *psf_s, struct psf_data *psf_z){
+void compare_psf_data_c(struct psf_data *psf_s, struct psf_data *psf_z){
 	int i, j;
 	printf("Error xyzw_viz \n");
 	for(j=0;j<3;j++){
@@ -456,15 +487,22 @@ void compare_psf_data(struct psf_data *psf_s, struct psf_data *psf_z){
 	return;
 };
 
+void check_psf_all_picked_range(struct psf_data *psf_s){
+    long ifld, ist, ipick, npick;
+    for(ifld = 0; ifld < psf_s->nfield; ifld++){
+        npick = psf_s->istack_pick[ifld+1] - psf_s->istack_pick[ifld];
+        ist =   psf_s->istack_pick[ifld];
+        printf("field name %ld: %s \n", ifld, psf_s->data_name[ifld]);
+        for(ipick = 0; ipick < npick; ipick++){
+            printf("  Picked range for %ld: %ld %lf %lf \n", ipick,
+                   ipick+ist, psf_s->pick_min[ipick+ist], psf_s->pick_max[ipick+ist]);
+        };
+    };
+	return;
+};
 
 void alloc_psf_norm_s(struct psf_data *psf_s,
                       struct psf_normals *psf_n){
-    psf_n->rt_viz = (double *)malloc(ITWO*psf_s->nnod_viz*sizeof(double));
-    if(psf_n->rt_viz  == NULL){
-        printf("malloc error for psf_n->rt_viz \n");
-        exit(0);
-    }
-
     psf_n->area_ele = (double *)calloc(psf_s->nele_viz,sizeof(double));
     if(psf_n->area_ele  == NULL){
         printf("malloc error for psf_n->area_ele \n");
@@ -491,7 +529,6 @@ void dealloc_psf_norm_s(struct psf_normals *psf_n){
     free(psf_n->norm_nod);
 	free(psf_n->norm_ele);
 	free(psf_n->area_ele);
-    free(psf_n->rt_viz);
 	return;
 };
 

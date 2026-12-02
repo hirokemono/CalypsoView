@@ -33,18 +33,18 @@ static void set_PSFcolor_GTK(struct kemoviewer_gl_type *kemo_gl,
                              GtkColorChooser *colordialog)
 {
 	GdkRGBA gcolor;
-	gdouble dcolor[4];
+	gdouble fcolor[4];
 	
 	gtk_color_chooser_get_rgba(colordialog, &gcolor);
 	gtk_widget_destroy(window_csel);
 	
-	dcolor[0] = gcolor.red;
-	dcolor[1] = gcolor.green;
-	dcolor[2] = gcolor.blue;
-	dcolor[3] = (gdouble) kemoview_get_VIZ_opacity_range(kemo_gl->kemoview_data,
-                                                         SURFACE_RENDERING,
-                                                         ISET_OPACITY_MAX);
-    kemoview_set_VIZ_single_color(dcolor,
+	fcolor[0] = (float) gcolor.red;
+	fcolor[1] = (float) gcolor.green;
+	fcolor[2] = (float) gcolor.blue;
+	fcolor[3] = (float) kemoview_get_VIZ_opacity_range(kemo_gl->kemoview_data,
+                                                       SURFACE_RENDERING,
+                                                       ISET_OPACITY_MAX);
+    kemoview_set_VIZ_single_color(fcolor,
                                   SURFACE_RENDERING,
                                   kemo_gl->kemoview_data);
     kemoview_set_PSF_patch_color_mode(SINGLE_COLOR, kemo_gl->kemoview_data);
@@ -74,7 +74,7 @@ static void kemoview_gtk_surfcolorsel(struct kemoviewer_gl_type *kemo_gl,
 	return;
 }
 
-static int load_texture_file_gtk(GtkWidget *window, struct kv_string *file_prefix){
+int load_texture_file_gtk3(GtkWidget *window, struct kv_string *file_prefix){
     struct kv_string *stripped_ext;
 	int id_img;
 	struct kv_string *filename= kemoview_read_file_panel(window);
@@ -94,16 +94,15 @@ static void load_texture_handler(struct kemoviewer_gl_type *kemo_gl,
                                  GtkWidget *window){
 	int id_image;
     struct kv_string *image_prefix = kemoview_alloc_kvstring();
-	id_image = load_texture_file_gtk(window, image_prefix);
+	id_image = load_texture_file_gtk3(window, image_prefix);
 	
 	if(id_image == SAVE_PNG || id_image == SAVE_BMP){
         kemoview_release_PSF_gl_texture(kemo_gl->kemoview_data, kemo_gl);
         kemoview_update_PSF_textured_id(kemo_gl->kemoview_data);
 		kemoview_set_texture_to_PSF(id_image, image_prefix, kemo_gl->kemoview_data, kemo_gl);
         kemoview_set_PSF_patch_color_mode(TEXTURED_SURFACE, kemo_gl->kemoview_data);
-        kemoview_free_kvstring(image_prefix);
 	};
-	
+    kemoview_free_kvstring(image_prefix);
 	return;
 };
 
@@ -136,7 +135,7 @@ static void psf_surf_colormode_CB(GtkComboBox *combobox_sfcolor,
 static void set_psf_opacity_CB(GtkWidget *entry, gpointer user_data)
 {
     struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) user_data;
-	double gtk_floatvalue = (double) gtk_spin_button_get_value(GTK_SPIN_BUTTON(entry));
+	float gtk_floatvalue = gtk_spin_button_get_value(GTK_SPIN_BUTTON(entry));
     kemoview_set_constant_opacity(gtk_floatvalue,
                                   SURFACE_RENDERING,
                                   kemo_gl->kemoview_data);
@@ -223,7 +222,7 @@ static void MaxRangeDigitChange_CB(GtkWidget *entry, gpointer data)
 void set_gtk_surface_menu_values(struct kemoviewer_gl_type *kemo_gl,
                                  struct psf_surface_gtk_menu *psf_surface_menu){
 	int iflag_sfcolor;
-	int icomp, i_digit;
+	int i_digit;
 	double current_value;
 	double value_min, value_max;
 	char min_text[30], max_text[30];
@@ -252,15 +251,12 @@ void set_gtk_surface_menu_values(struct kemoviewer_gl_type *kemo_gl,
 		gtk_combo_box_set_active(GTK_COMBO_BOX(psf_surface_menu->combobox_sfcolor), 0);
 	};
 
-	icomp = kemoview_get_VIZ_field_param(kemo_gl->kemoview_data,
-                                         SURFACE_RENDERING,
-                                         DRAW_ADDRESS_FLAG);
 	value_min = kemoview_get_VIZ_data_range(kemo_gl->kemoview_data,
                                             SURFACE_RENDERING,
-                                            ISET_COLOR_MIN, icomp);
+                                            ISET_COLOR_MIN);
 	value_max = kemoview_get_VIZ_data_range(kemo_gl->kemoview_data,
                                             SURFACE_RENDERING,
-                                            ISET_COLOR_MAX, icomp);
+                                            ISET_COLOR_MAX);
 	sprintf(min_text, "Min(%1.2e): ", value_min);
 	sprintf(max_text, "Max(%1.2e): ", value_max);
 	gtk_label_set_text(GTK_LABEL(psf_surface_menu->label_range_min), min_text);

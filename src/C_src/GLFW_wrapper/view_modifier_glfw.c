@@ -105,7 +105,6 @@ void mousePosCB(GLFWwindow *window, double xpos, double ypos) {
         begin[0] = begin_right[0];
         begin[1] = begin_right[1];
 	};
-	
 	if (button_function == ZOOM){
 		factor = -0.5*(ypos-begin[1]);
 		kemoview_zooming(factor, kemoview_GLFW);
@@ -123,8 +122,8 @@ void mousePosCB(GLFWwindow *window, double xpos, double ypos) {
 		gTrackBallRotation[2] = ZERO;
 		gTrackBallRotation[3] = ZERO;
 		
-		kemoview_startTrackball( begin[0], (-begin[1]), kemoview_GLFW);
-		kemoview_rollToTrackball( xpos, (-ypos), kemoview_GLFW);
+		kemoview_startTrackball(begin[0], (-begin[1]), kemoview_GLFW);
+		kemoview_rollToTrackball(xpos, (-ypos), kemoview_GLFW);
 		kemoview_drugging_addToRotationTrackball(kemoview_GLFW);
 	}
 	else if (button_function == SCALE){
@@ -156,6 +155,8 @@ void mousePosCB(GLFWwindow *window, double xpos, double ypos) {
 		begin_right[0] = xpos;
 		begin_right[1] = ypos;
 	};
+
+    draw_fast_gl(kemoGL_GLFW);
 	return;
 }
 
@@ -275,9 +276,7 @@ static void keyFuncCB(GLFWwindow* window, int key, int scancode, int action, int
 		current_scale = current_scale * factor;
 		kemoview_set_view_parameter(ISET_SCALE, 0, current_scale, kemoview_GLFW);
  	};
-	
     draw_fast_gl(kemoGL_GLFW);
-	glfwSwapBuffers(window);
 	return;
 }
 
@@ -316,19 +315,48 @@ void glfw_callbacks_init(struct kemoviewer_type *kemo_sgl,
 	return;
 }
 
+void draw_triple_gl(struct kemoviewer_gl_type *kemo_gl){
+    glfwMakeContextCurrent(glfw_window);
+    
+    kemoview_gl_full_draw(kemo_gl);
+    glfwSwapBuffers(glfw_window);
+    
+    kemoview_gl_fast_draw(kemo_gl);
+    glfwSwapBuffers(glfw_window);
+    
+    kemoview_gl_full_draw(kemo_gl);
+    glfwSwapBuffers(glfw_window);
+    return;
+};
+
+void draw_double_gl(struct kemoviewer_gl_type *kemo_gl){
+    glfwMakeContextCurrent(glfw_window);
+    
+    kemoview_gl_fast_draw(kemo_gl);
+    glfwSwapBuffers(glfw_window);
+    
+    kemoview_gl_full_draw(kemo_gl);
+    glfwSwapBuffers(glfw_window);
+    return;
+};
+
 void draw_full_gl(struct kemoviewer_gl_type *kemo_gl){
+    glfwMakeContextCurrent(glfw_window);
+    
     kemoview_gl_full_draw(kemo_gl);
     glfwSwapBuffers(glfw_window);
     return;
 };
 
 void draw_fast_gl(struct kemoviewer_gl_type *kemo_gl){
+    glfwMakeContextCurrent(glfw_window);
     kemoview_gl_fast_draw(kemo_gl);
     glfwSwapBuffers(glfw_window);
     return;
 };
 
 void draw_quilt(int istep_qult, struct kemoviewer_gl_type *kemo_gl){
+    glfwMakeContextCurrent(glfw_window);
     kemoview_gl_quilt_draw(istep_qult, kemo_gl);
     glfwSwapBuffers(glfw_window);
     return;
@@ -364,3 +392,24 @@ void sel_write_evolution_views(struct kemoviewer_gl_type *kemo_gl,
                                  ist_udt, ied_udt, inc_udt);
     return;
 };
+
+
+struct gl_texure_image * sel_draw_GLFW_buffer_to_rgb(struct kemoviewer_gl_type *kemo_gl){
+    glfwMakeContextCurrent(glfw_window);
+    struct gl_texure_image *render_image;
+    render_image = kemoview_get_gl_buffer_to_bmp(kemo_gl->kemoview_data,
+                                                 kemo_gl->kemo_VAOs,
+                                                 kemo_gl->kemo_shaders);
+    return render_image;
+}
+
+struct gl_texure_image * sel_draw_GLFW_anaglyph_to_rgb(struct kemoviewer_gl_type *kemo_gl){
+    glfwMakeContextCurrent(glfw_window);
+    struct gl_texure_image *render_image;
+    render_image = kemoview_sel_anaglyph_gl_buf_to_rgb(kemo_gl->kemoview_data,
+                                                       kemo_gl->kemo_VAOs,
+                                                       kemo_gl->kemo_shaders);
+    glfwMakeContextCurrent(NULL);
+    return render_image;
+};
+

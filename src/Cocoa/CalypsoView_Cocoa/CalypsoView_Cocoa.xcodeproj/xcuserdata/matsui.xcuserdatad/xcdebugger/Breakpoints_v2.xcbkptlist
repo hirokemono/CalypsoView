@@ -30,9 +30,9 @@
             filePath = "../../C_src/Obj_C/PsfController.m"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "729"
-            endingLineNumber = "729"
-            landmarkName = "-SetIsolineWidth:"
+            startingLineNumber = "968"
+            endingLineNumber = "968"
+            landmarkName = "-DrawPSFVectorAction:"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
@@ -48,7 +48,7 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "1022"
             endingLineNumber = "1022"
-            landmarkName = "kemoview_set_VIZ_color_value_w_exp(id_model, selected, value, i_digit, kemoviewer)"
+            landmarkName = "kemoview_get_VIZ_opacity_range(kemoviewer, id_model, selected)"
             landmarkType = "9">
          </BreakpointContent>
       </BreakpointProxy>

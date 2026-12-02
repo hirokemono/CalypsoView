@@ -7,23 +7,25 @@ C_SRCDIR = $$(MHDDIR)/C_src
 LIB_KEMO_C =       -lcalypso_viz
 LIB_KEMO_C_FILE = libcalypso_viz.a
 
-OBJS_C= \
-$$(OBJ_KEMO_C) \
-$$(OBJ_CTL_C)
+OBJS_C=
 
 SUBDIRS =     \
 CORE_C        \
 CONTROLS
 
-OBJS_C+= \
-  $$(OBJ_C_GL)     \
-  $$(OBJ_SHADERS)  \
-  $$(OBJ_GTK_C)
+ifdef ZLIB_LIBS
+  SUBDIRS+= ZLIB_wrapper
+endif
 
-SUBDIRS+=   \
-  KEMO_GL   \
-  GLSL      \
-  GTK       \
+ifdef PNG_LIBS
+  SUBDIRS+= PNG_wrapper
+endif
+
+SUBDIRS+=      \
+  KEMO_GL      \
+  GLSL         \
+  GLFW_wrapper \
+  GTK          \
   KEMO_GLUT
 
 #
@@ -57,7 +59,7 @@ lib_tasks: libtarget lib_archve
 	@echo '#' >> $(MAKENAME)
 
 libtarget:
-	@echo  '$$(LIB_KEMO_C_FILE): $(OBJS_C)' >> $(MAKENAME)
+	@echo  '$$(LIB_KEMO_C_FILE): $$(OBJS_C)' >> $(MAKENAME)
 
 lib_archve: 
 	@for dir in $(SUBDIRS); do \
@@ -71,15 +73,17 @@ lib_archve:
 
 
 mod_list:
+	@echo  'OBJS_C = $(OBJS_C)' >> $(MAKENAME)
 	@for dir in $(SUBDIRS); do \
 		( cd $${dir};  \
 		$(GMAKE) \
 		GMAKE='$(GMAKE)' \
-		ZLIB_LIBS='$(ZLIB_LIBS)'     \
-		PNG_LIBS='$(PNG_LIBS)'       \
-		FFTW3_C='$(FFTW3_C)'   \
-		GLFW_CFLAGS='$(GLFW_LIBS)'   \
+		ZLIB_LIBS='$(ZLIB_LIBS)'         \
+		PNG_LIBS='$(PNG_LIBS)'           \
+		FFTW3_C='$(FFTW3_C)'             \
+		GLFW_CFLAGS='$(GLFW_LIBS)'       \
 		FFMPEG_CFLAGS="$(FFMPEG_CFLAGS)" \
+		OBJS_LIST='OBJS_C'               \
 		MAKENAME='$(MAKENAME)' \
 		mod_list \
 		) \

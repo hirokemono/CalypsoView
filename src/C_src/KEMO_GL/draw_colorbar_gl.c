@@ -13,7 +13,7 @@ static const float  white2[4] = {0.4, 0.4, 0.4, 1.0};
 static const float  white3[4] = {0.2, 0.2, 0.2, 1.0};
 static const float  shine[1] = {30.0};
 
-void set_bg_color_kemoview(float bg_color[4], float text_color[4]){
+void set_text_color_kemoview(float bg_color[4], float text_color[4]){
     int i;
     
     for(i=0;i<3;i++){
@@ -66,17 +66,17 @@ void const_colorbar_box_buffer(int iflag_retina, int nx_win, int ny_win,
                                struct gl_textbox_buffer *cbar_min_buf,
                                struct gl_textbox_buffer *cbar_max_buf,
                                struct gl_textbox_buffer *cbar_zero_buf){
-    long icomp = psf_m->icomp_draw_viz;
-    set_colorbar_position(iflag_retina, (int) nx_win, (int) ny_win,
-                          psf_m->cmap_viz_comp[icomp], cbar_wk);
+    set_colorbar_position(iflag_retina,
+                          (int) nx_win, (int) ny_win,
+                          psf_m->cmap_viz, cbar_wk);
     
     cbar_buf->num_nod_buf = count_colorbar_box_buffer(cbar_wk->iflag_zero,
                                                       cbar_wk->num_quad);
     
     long inum_quad = 0;
-    inum_quad = solid_colorbar_box_to_buf(inum_quad, psf_m->cmap_viz_comp[icomp],
+    inum_quad = solid_colorbar_box_to_buf(inum_quad, psf_m->cmap_viz,
                                           cbar_wk, cbar_buf);
-    inum_quad = fade_colorbar_box_to_buf(inum_quad, psf_m->cmap_viz_comp[icomp],
+    inum_quad = fade_colorbar_box_to_buf(inum_quad, psf_m->cmap_viz,
                                          bg_color, cbar_wk, cbar_buf);
     inum_quad = colorbar_frame_to_buf(inum_quad, iflag_retina, text_color,
                                       cbar_wk, cbar_buf);

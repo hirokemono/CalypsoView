@@ -18,6 +18,8 @@
 #include "skip_comment_c.h"
 #include "set_rgba_table_c.h"
 #include "set_psf_viewer.h"
+#include "set_tensor_component_name.h"
+#include "set_vector_component_name.h"
 
 struct kemo_array_control{
 	int nlimit_loaded;
@@ -60,14 +62,17 @@ struct psf_menu_val{
     
 	int if_draw_viz;
 	int ic_draw_viz;
-	long icomp_draw_viz;
-	
+
+	int ncomp_draw_viz;
+	int ist_draw_viz;
+	int ipick_draw_viz;
+
     int iflag_draw_viz;
 	int iflag_draw_cbar;
     
-	struct colormap_params **cmap_viz_comp;
-	struct colormap_params **cmap_viz_fld;
-	
+	struct colormap_params **cmap_viz_pick;
+    struct colormap_params *cmap_viz;
+
 ///*    Color mode  ID      **///
 	int viz_color_mode;
     int polygon_mode_psf;
@@ -99,6 +104,7 @@ struct psf_menu_val{
 
 /* Prototypes */
 void set_PSF_component_name(int ncomp, int id_coord, int icomp, char *comp_name);
+void set_PSF_full_component_name(int npick, int id_coord, int ipick, char *comp_name);
 
 void alloc_psfs_sorting_list(struct kemo_array_control *psf_a);
 void dealloc_psfs_sorting_list(struct kemo_array_control *psf_a);
@@ -119,11 +125,11 @@ void dealloc_kemoview_array(struct kemo_array_control *psf_a);
 
 void init_psf_parameters(struct psf_menu_val *psf_m);
 
-void set_VIZ_field(int selected,
-                   char *data_name, long *istack_comp,
+void set_VIZ_field(int selected, char *data_name,
+                   long *istack_comp, long *istack_pick,
                    struct psf_menu_val *psf_m);
-void set_VIZ_component(int selected,
-                       char *data_name, long *istack_comp,
+void set_VIZ_component(int selected, char *data_name, 
+                       long *istack_pick,
                        struct psf_menu_val *psf_m);
 
 int get_PSF_maximum_load(struct kemo_array_control *psf_a);

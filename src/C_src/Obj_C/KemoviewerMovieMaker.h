@@ -36,13 +36,10 @@
     IBOutlet NSUserDefaultsController* _movie_defaults_controller;
 
     NSInteger MovieFormatFlag;
-    NSInteger CurrentMovieFormat;
     IBOutlet id movieFormat_item;
 
     NSInteger FramePerSecond;
 
-    NSString *EvolutionImageFilehead;
-    NSString *EvolutionImageFilename;
     NSInteger EvolutionStartStep;
     NSInteger EvolutionEndStep;
     NSInteger EvolutionIncrement;
@@ -52,9 +49,6 @@
     NSInteger NumTeetRotation;
     CGFloat   SnapshotFPS;
     CGFloat   AverageFPS;
-
-    NSString *RotateImageFilehead;
-    NSString *RotateImageFilenameNoStep;
     
     NSInteger RotationAxisID;
     NSInteger RotationIncrement;
@@ -78,6 +72,7 @@
 @property NSInteger stepDisplayFlag;
 
 -(id) init;
+-(void) awakeFromNib;
 
 -(void) InitEvolutionStepByPSF:(int) id_model
                       kemoview:(struct kemoviewer_type *) kemo_sgl;

@@ -33,13 +33,13 @@ int send_each_psf_file_dir_prefix(struct psf_menu_val *psf_menu,
 long send_nfield_each_VIZ(struct psf_data *psf_d);
 long send_ncomptot_each_VIZ(struct psf_data *psf_d);
 long send_VIZ_num_component(struct psf_data *psf_d, int i);
+long send_VIZ_num_pick_items(struct psf_data *psf_d, int i);
 long send_istack_each_comp_psf(struct psf_data *psf_d, int i);
 void send_VIZ_field_name(struct psf_data *psf_d, struct kv_string *colorname, int i);
 
 
 int send_field_draw_each_VIZ(struct psf_menu_val *psf_menu);
 int send_draw_comp_id_VIZ(struct psf_menu_val *psf_menu);
-long send_draw_component_VIZ(struct psf_menu_val *psf_menu);
 int send_coordinate_id_VIZ(struct psf_data *psf_d, struct psf_menu_val *psf_menu);
 
 void set_texture_psf_from_bgra(struct kemo_array_control *psf_a,
@@ -77,6 +77,8 @@ void set_each_isoline_color(struct psf_menu_val *psf_menu, int iflag);
 void set_each_n_isoline(struct psf_menu_val *psf_menu, int nlline);
 void set_VIZ_line_width(double value, struct psf_menu_val *psf_menu);
 void set_each_vector_patch_color(struct psf_menu_val *psf_menu, int iflag);
+void set_VIZ_line_width_by_exp(double value, int i_digit, struct psf_menu_val *psf_menu);
+
 void set_each_increment_vect(int increment, struct psf_menu_val *psf_menu);
 void set_each_scale_vect(double value, struct psf_menu_val *psf_menu);
 void set_each_vector_thick(double value, struct psf_menu_val *psf_menu);
@@ -91,8 +93,8 @@ int send_each_increment_vect(struct psf_menu_val *psf_menu);
 double send_scale_vector(struct psf_menu_val *psf_menu);
 double send_vector_thick(struct psf_menu_val *psf_menu);
 
-double send_VIZ_data_min(struct psf_data *psf_d, int icomp);
-double send_VIZ_data_max(struct psf_data *psf_d, int icomp);
+double send_VIZ_data_min(struct psf_data *psf_d, int ipick);
+double send_VIZ_data_max(struct psf_data *psf_d, int ipick);
 
 void delete_VIZ_color_index_list(struct psf_menu_val *psf_menu, int i_delete);
 void delete_VIZ_opacity_index_list(struct psf_menu_val *psf_menu, int i_delete);
@@ -108,10 +110,10 @@ void set_VIZ_linear_colormap(double minvalue, int i_min_digit,
 
 void set_VIZ_fixed_color(struct psf_data *psf_d,
                          struct psf_menu_val *psf_menu,
-                         double *rgba);
+                         float *rgba);
 void set_VIZ_constant_opacity(struct psf_data *psf_d,
                               struct psf_menu_val *psf_menu,
-                              double opacity);
+                              float opacity);
 
 void get_VIZ_rgb_from_value(struct psf_menu_val *psf_menu,
                             double value, double *red, double *green, double *blue);

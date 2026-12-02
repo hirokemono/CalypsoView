@@ -8,6 +8,20 @@
  */
 #include "kemoview_gtk_viewmatrix_menu.h"
 
+struct view_widgets * init_viewmat_widgets(void){
+    struct view_widgets *view_menu = (struct view_widgets *) malloc(sizeof(struct view_widgets));
+    if(view_menu == NULL) {
+        printf("malloc error for view_widgets\n");
+        exit(0);
+    }
+    return view_menu;
+};
+
+void dealloc_viewmat_widgets(struct view_widgets *view_menu){
+    free(view_menu);
+    return;
+};
+
 
 void update_windowsize_menu(struct kemoviewer_gl_type *kemo_gl,
                             struct view_widgets *view_menu,
@@ -68,7 +82,7 @@ static void save_viewmatrix_CB(GtkButton *button, gpointer user_data){
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
 
-    int iflag_set = kemoview_gtk_save_file_select(button, user_data);
+    int iflag_set = kemoview_gtk3_save_file_select(button, user_data);
 	if(iflag_set == IZERO) return;
 	
 	struct kv_string *filename = kemoview_init_kvstring_by_string(gtk_entry_get_text(entry));
@@ -84,7 +98,7 @@ static void load_viewmatrix_CB(GtkButton *button, gpointer user_data){
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
 
-	int iflag_set = kemoview_gtk_read_file_select(button, user_data);
+	int iflag_set = kemoview_gtk3_read_file_select(button, user_data);
 	
 	if(iflag_set == IZERO) return;
 	struct kv_string *filename = kemoview_init_kvstring_by_string(gtk_entry_get_text(entry));
@@ -295,7 +309,7 @@ GtkWidget * init_viewmatrix_menu_expander(struct kemoviewer_gl_type *kemo_gl,
 	g_signal_connect(view_menu->spin_rotation_x, "value-changed", 
 					 G_CALLBACK(spin_x_CB), (gpointer) kemo_gl);
 	view_menu->spin_rotation_y = gtk_spin_button_new(GTK_ADJUSTMENT(view_menu->adj_rotation_y), 0, 3);
-	g_signal_connect(view_menu->spin_rotation_y, "value-changed", 
+	g_signal_connect(view_menu->spin_rotation_y, "value-changed",
 					 G_CALLBACK(spin_y_CB), (gpointer) kemo_gl);
 	view_menu->spin_rotation_z = gtk_spin_button_new(GTK_ADJUSTMENT(view_menu->adj_rotation_z), 0, 3);
 	g_signal_connect(view_menu->spin_rotation_z, "value-changed", 

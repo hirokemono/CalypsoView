@@ -7,39 +7,43 @@
 #include "set_rgba_table_c.h"
 
 
-const char *label_rainbow =      "rainbow";
-const char *label_bluered =      "blue_to_red";
-const char *label_grayscale =    "grayscale";
-const char *label_sym_gray =     "symmetric_grayscale";
-const char *label_orangecyan =   "cyan_to_orange";
-const char *label_molten_metal = "molten_metal";
-const char *label_space_color  = "space_color";
+const char * const label_rainbow =      "Rainbow";
+const char * const label_bluered =      "Blue_to_red";
+const char * const label_grayscale =    "Grayscale";
+const char * const label_sym_gray =     "Symmetric_grayscale";
+const char * const label_orangecyan =   "Cyan_to_orange";
+const char * const label_molten_metal = "Molten_metal";
+const char * const label_space_color  = "Space_color";
 
-const char *hd_minmax_c =      "minmax";
-const char *hd_linear_c =      "linear";
-const char *hd_nonlinear_c =   "nonlinear";
-const char *hd_colorlist_c =   "colormap_list";
+const char * const hd_minmax_c =      "Minmax";
+const char * const hd_linear_c =      "Linear";
+const char * const hd_nonlinear_c =   "Nonlinear";
+const char * const hd_colorlist_c =   "Colormap_list";
 
-const char *hd_constant_c =    "constant";
-const char *hd_pointlinear_c = "point_linear";
-const char *hd_pointrange_c =  "point_ranges";
-const char *hd_pointdelta_c =  "point_delta";
-const char *hd_intensity_c =   "intense_chenge";
+const char * const hd_constant_c =    "Constant";
+const char * const hd_pointlinear_c = "Point_linear";
+const char * const hd_pointrange_c =  "Point_ranges";
+const char * const hd_pointdelta_c =  "Point_delta";
+const char * const hd_intensity_c =   "Intense_chenge";
 
-const char color_labels[7][KCHARA_C] = {
-    "rainbow", 
-    "grayscale",
-    "blue_to_red",
-    "symmetric_grayscale",
-    "cyan_to_orange",
-    "molten_metal",
-    "space_color"
-};
+const char * const color_labels[] = {label_rainbow,
+                                     label_grayscale,
+                                     label_bluered,
+                                     label_sym_gray,
+                                     label_orangecyan,
+                                     label_molten_metal,
+                                     label_space_color,
+                                     NULL};
+
+const char * const mesh_color_list[] = {label_rainbow,
+                                        label_grayscale,
+                                        NULL};
+
 
 struct pvr_colormap_bar_ctl_c *cmap_cbar_c0;
 
 void copy_colormap_name_to_ctl(struct colormap_params *cmap_s, 
-			struct chara_ctl_item *colormap_mode){	
+                               struct chara_ctl_item *colormap_mode){
 	if(cmap_s->id_color_mode == RED_BLUE_MODE){
 		copy_to_chara_ctl_item(label_bluered, colormap_mode);
 	} else if(cmap_s->id_color_mode == GRAYSCALE_MODE){
@@ -79,11 +83,11 @@ void cal_rgb_from_value_s(int id_color_mode, double rnorm,
 }
 
 void set_rgb_from_rgb(struct colormap_params *cmap_s,
-                      double red, double green, double blue){
+                      float red, float green, float blue){
     
-    cmap_s->single_color[0] = red;
-    cmap_s->single_color[1] = green;
-    cmap_s->single_color[2] = blue;
+    cmap_s->single_color[0] = (double) red;
+    cmap_s->single_color[1] = (double) green;
+    cmap_s->single_color[2] = (double) blue;
     return;
 }
 
@@ -109,12 +113,12 @@ void set_each_opacity_point_s(struct colormap_params *cmap_s,
 	
 	update_real2_clist_by_index(i_point, value, opacity, cmap_s->opacitymap);
 	
-	cmap_s->max_opacity = opacity;
-	cmap_s->min_opacity = opacity;
+	cmap_s->opacity_max = opacity;
+	cmap_s->opacity_min = opacity;
 	for (i=0;i<count_real2_clist(cmap_s->opacitymap);i++){
 		set_from_real2_clist_at_index(i, cmap_s->opacitymap, &d, &v);
-		if(v > cmap_s->max_opacity){cmap_s->max_opacity = v;};
-		if(v < cmap_s->min_opacity){cmap_s->min_opacity = v;};
+		if(v > cmap_s->opacity_max){cmap_s->opacity_max = v;};
+		if(v < cmap_s->opacity_min){cmap_s->opacity_min = v;};
 	};
 	return;
 }
@@ -124,8 +128,8 @@ void set_color_mode_by_id(struct colormap_params *cmap_s, int isel){
 	return;
 }
 
-double get_minimum_opacity_s(struct colormap_params *cmap_s){return cmap_s->min_opacity;}
-double get_maximum_opacity_s(struct colormap_params *cmap_s){return cmap_s->max_opacity;}
+double get_minimum_opacity_s(struct colormap_params *cmap_s){return cmap_s->opacity_min;}
+double get_maximum_opacity_s(struct colormap_params *cmap_s){return cmap_s->opacity_max;}
 int get_color_mode_id_s(struct colormap_params *cmap_s){return cmap_s->id_color_mode;}
 int get_color_table_num_s(struct colormap_params *cmap_s){
 	return count_real2_clist(cmap_s->colormap);
@@ -154,12 +158,12 @@ void set_linear_colormap(struct colormap_params *cmap_s,
 	return;
 }
 void set_constant_opacitymap(struct colormap_params *cmap_s,
-                             double val_min, double val_max, double opacity){
+                             double val_min, double val_max, float opacity){
 	clear_real2_clist(cmap_s->opacitymap);
-	append_real2_clist(val_min, opacity, cmap_s->opacitymap);
-	append_real2_clist(val_max, opacity, cmap_s->opacitymap);
-	cmap_s->max_opacity = opacity;
-	cmap_s->min_opacity = opacity;
+	append_real2_clist(val_min, (double) opacity, cmap_s->opacitymap);
+	append_real2_clist(val_max, (double) opacity, cmap_s->opacitymap);
+	cmap_s->opacity_max = (double) opacity;
+	cmap_s->opacity_min = (double) opacity;
 	return;
 }
 void set_full_opacitymap(struct colormap_params *cmap_s,
@@ -216,7 +220,7 @@ static void copy_color_opacity_to_ctl(struct colormap_params *cmap_s,
 	}
 	dealloc_colormap_array(cmap_tmp);
 	
-	update_real_ctl_item_c(cmap_s->min_opacity, cmap_c->f_fix_opacity_ctl);
+	update_real_ctl_item_c(cmap_s->opacity_min, cmap_c->f_fix_opacity_ctl);
 	return;
 }
 
@@ -306,7 +310,7 @@ static void copy_color_opacity_from_ctl(struct colormap_ctl_c *cmap_c,
 	copy_colormap_from_ctl(cmap_c->f_colormap_mode_ctl, 
 				cmap_c->f_colortbl_ctl, cmap_s);
 	copy_opacity_from_ctl(cmap_c->f_linear_opacity_ctl, cmap_s);
-	set_from_real_ctl_item_c(cmap_c->f_fix_opacity_ctl, &cmap_s->min_opacity);
+	set_from_real_ctl_item_c(cmap_c->f_fix_opacity_ctl, &cmap_s->opacity_min);
 	
 	return;
 }

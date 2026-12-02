@@ -31,7 +31,7 @@ GtkWidget *gtk_win;
 
 struct main_buttons *mbot;
 
-static void mainloop_4_glfw(){
+static void mainloop_glfw_gtk(){
     int icou = 0;
     int jcou = 0;
 	/* Loop until the user closes the window */
@@ -134,11 +134,12 @@ void glfwWindowclose_CB(GLFWwindow *window) {
 }
 
 void dropFileToGlfw_CB(GLFWwindow *window, int num, const char **paths) {
-	struct kv_string *filename;
-	for (int i = 0; i < num; i++) {
-		filename = kemoview_init_kvstring_by_string(paths[i]);
-		open_kemoviewer_file_glfw(kemoview_gl, filename, mbot, gtk_win);
-	}
+    struct kv_string *filename;
+    for(int i = 0; i < num; i++) {
+        filename = kemoview_init_kvstring_by_string(paths[i]);
+        open_kemoviewer_file_glfw(kemoview_gl, filename, mbot, gtk_win);
+        kemoview_free_kvstring(filename);
+    }
 }
 
 void windowSizeCB(GLFWwindow *window, int width, int height) {
@@ -198,8 +199,8 @@ void kemoview_main_window(struct kemoviewer_type *kemoviewer_data){
     g_signal_connect(G_OBJECT(quitButton), "clicked",
                      G_CALLBACK(gtkWindowclose_CB), NULL);
     
-    GtkWidget *vbox_main = make_gtk_main_menu_box(mbot, quitButton, gtk_win,
-                                                  kemoview_gl);
+    GtkWidget *vbox_main = make_gtk3_main_menu_box(mbot, quitButton, gtk_win,
+                                                   kemoview_gl);
     mbot->psf_gmenu->iflag_psfBox =      0;
     mbot->tracer_gmenu->iflag_flineBox = 0;
     mbot->fline_gmenu->iflag_flineBox =  0;
@@ -300,7 +301,7 @@ int draw_mesh_kemo(void) {
     /* gtk_set_locale(); */
     gtk_init(&narg_glut, &arg_glut);
 	kemoview_main_window(single_kemoview);
-	mainloop_4_glfw();
+	mainloop_glfw_gtk();
 	glfwTerminate();
 	
 	dealloc_main_buttons(mbot);

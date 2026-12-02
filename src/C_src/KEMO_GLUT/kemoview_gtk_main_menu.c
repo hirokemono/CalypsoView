@@ -23,8 +23,7 @@ struct main_buttons * init_main_buttons(struct kemoviewer_type *kemoviewer_data)
     mbot->mesh_vws = (struct kemoview_mesh_view *) malloc(sizeof(struct kemoview_mesh_view));
     mbot->evo_gmenu = init_evoluaiton_menu_box(kemoviewer_data);
 
-    mbot->view_menu = (struct view_widgets *) malloc(sizeof(struct view_widgets));
-
+    mbot->view_menu = init_viewmat_widgets();
 	mbot->rot_gmenu = init_rotation_menu_box();
     mbot->quilt_gmenu = init_quilt_menu_box();
     mbot->lightparams_vws = init_light_views_4_viewer(kemoviewer_data->kemo_buffers->kemo_lights);
@@ -41,7 +40,7 @@ void dealloc_main_buttons(struct main_buttons *mbot){
     dealloc_light_views_4_viewer(mbot->lightparams_vws);
 	
 	free(mbot->rot_gmenu);
-	free(mbot->view_menu);
+	dealloc_viewmat_widgets(mbot->view_menu);
 	
 	free(mbot);
 	return;
@@ -62,7 +61,6 @@ void open_kemoviewer_file_glfw(struct kemoviewer_gl_type *kemo_gl,
     kemoview_free_kvstring(file_prefix);
 	
 	iflag_datatype = kemoview_open_data(filename, kemo_gl->kemoview_data);
-    kemoview_free_kvstring(filename);
 	
     init_psf_window(kemo_gl, mbot->psf_gmenu, main_window,    mbot->itemTEvo);
     init_tracer_window(kemo_gl, mbot->tracer_gmenu, main_window, mbot->itemTEvo);
@@ -93,13 +91,14 @@ static void open_file_CB(GtkButton *button, gpointer user_data){
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
 
-    int iflag_set = kemoview_gtk_read_file_select(button, user_data);
+    int iflag_set = kemoview_gtk3_read_file_select(button, user_data);
     if(iflag_set == IZERO) return;
     GtkEntry *entry = GTK_ENTRY(user_data);
     struct main_buttons *mbot = (struct main_buttons *) g_object_get_data(G_OBJECT(user_data), "buttons");
     filename = kemoview_init_kvstring_by_string(gtk_entry_get_text(entry));
     
     open_kemoviewer_file_glfw(kemo_gl, filename, mbot, main_window);
+    kemoview_free_kvstring(filename);
     return;
 };
 
@@ -108,16 +107,7 @@ static void gtkCopyToClipboard_CB(GtkButton *button, gpointer user_data){
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
     
-    struct gl_texure_image *render_image;
-    if(kemoview_get_view_type_flag(kemo_gl->kemoview_data) == VIEW_STEREO){
-        render_image = draw_anaglyph_to_rgb_gl(kemo_gl->kemoview_data,
-                                               kemo_gl->kemo_VAOs,
-                                               kemo_gl->kemo_shaders);
-    }else{
-        render_image = draw_objects_to_rgb_gl(kemo_gl->kemoview_data,
-                                              kemo_gl->kemo_VAOs,
-                                              kemo_gl->kemo_shaders);
-    }
+    struct gl_texure_image *render_image = sel_draw_GLFW_anaglyph_to_rgb(kemo_gl);
     
     struct gl_texure_image *fliped_img = alloc_kemoview_gl_texure();
     alloc_draw_psf_texture(render_image->nipxel_xy[0],
@@ -162,7 +152,7 @@ static void gtkhidetest_CB(GtkButton *button, gpointer user_data){
 static void image_save_CB(GtkButton *button, gpointer user_data){
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
-    int iflag_set = kemoview_gtk_save_file_select(button, user_data);
+    int iflag_set = kemoview_gtk3_save_file_select(button, user_data);
     int id_imagefmt_by_input;
     int i_quilt;
     
@@ -182,7 +172,7 @@ static void image_save_CB(GtkButton *button, gpointer user_data){
     id_imagefmt_by_input = kemoview_set_image_file_format_id(stripped_ext);
     if(id_imagefmt_by_input < 0) {
         id_imagefmt_by_input = kemoview_get_view_integer(kemo_gl->kemoview_data,
-                                                         IMAGE_FORMAT_FLAG);;
+                                                         IMAGE_FORMAT_FLAG);
         kemoview_free_kvstring(file_prefix);
         file_prefix = kemoview_init_kvstring_by_string(filename->string);
     };
@@ -225,8 +215,8 @@ static void image_save_CB(GtkButton *button, gpointer user_data){
     return;
 };
 
-GtkWidget * make_gtk_open_file_box(struct kemoviewer_gl_type *kemo_gl,
-                                   GtkWidget *main_window, struct main_buttons *mbot){
+static GtkWidget * make_gtk3_open_file_box(struct kemoviewer_gl_type *kemo_gl,
+                                           GtkWidget *main_window, struct main_buttons *mbot){
     GtkWidget *hbox_open;
     /*
     GtkWidget *testButton = gtk_button_new_with_label("On");
@@ -256,9 +246,8 @@ GtkWidget * make_gtk_open_file_box(struct kemoviewer_gl_type *kemo_gl,
     return hbox_open;
 }
 
-GtkWidget * make_gtk_save_file_box(struct main_buttons *mbot,
-                                   GtkWidget *quitButton,
-                                   struct kemoviewer_gl_type *kemo_gl){
+static GtkWidget * make_gtk3_save_file_box(GtkWidget *quitButton,
+                                        struct kemoviewer_gl_type *kemo_gl){
     GtkWidget *savebox;
     GtkWidget *entry_save_file = gtk_entry_new();
     g_object_set_data(G_OBJECT(entry_save_file), "kemoview_gl", (gpointer) kemo_gl);
@@ -287,13 +276,13 @@ GtkWidget * make_gtk_save_file_box(struct main_buttons *mbot,
     return savebox;
 };
 
-GtkWidget * make_gtk_main_menu_box(struct main_buttons *mbot,
-                                   GtkWidget *quitButton, GtkWidget *main_window,
-                                   struct kemoviewer_gl_type *kemo_gl){
+GtkWidget * make_gtk3_main_menu_box(struct main_buttons *mbot,
+                                    GtkWidget *quitButton, GtkWidget *main_window,
+                                    struct kemoviewer_gl_type *kemo_gl){
     GtkWidget *vbox_menu;
     
-    GtkWidget *hbox_open = make_gtk_open_file_box(kemo_gl, main_window, mbot);
-    GtkWidget *savebox = make_gtk_save_file_box(mbot, quitButton, kemo_gl);
+    GtkWidget *hbox_open = make_gtk3_open_file_box(kemo_gl, main_window, mbot);
+    GtkWidget *savebox = make_gtk3_save_file_box(quitButton, kemo_gl);
     
     GtkWidget *hbox_viewtype = make_gtk_viewmode_menu_box(kemo_gl, mbot->view_menu);
     GtkWidget *hbox_axis = make_axis_menu_box(kemo_gl, main_window);

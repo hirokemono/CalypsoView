@@ -23,6 +23,7 @@
 #include "write_gl_window_to_file.h"
 #include "set_kemoviewer_ucd_data.h"
 #include "draw_colorbar_gl.h"
+#include "skip_comment_c.h"
 
 #ifdef PNG_OUTPUT
     #include "set_psf_texture_by_png.h"
@@ -34,6 +35,8 @@ extern "C" {
 #endif
 
 struct kemoviewer_gl_type{
+    int iflag_debug_kemoview;
+    
     struct kemoview_shaders   *kemo_shaders;
     struct kemoview_VAOs      *kemo_VAOs;
     struct VAO_ids            *menu_VAO;
@@ -42,6 +45,10 @@ struct kemoviewer_gl_type{
 };
 
 /*  OopenGL routines */
+    void kemoview_set_debug_flag(int iflag, struct kemoviewer_gl_type *kemo_gl);
+    int kemoview_debug_flag(struct kemoviewer_gl_type *kemo_gl);
+    
+
     struct kemoviewer_gl_type * kemoview_allocate_gl_pointers(struct kemoviewer_type *kemoviewer);
     void kemoview_deallocate_gl_pointers(struct kemoviewer_gl_type *kemo_gl);
 
@@ -59,6 +66,9 @@ struct kemoviewer_gl_type{
     struct gl_texure_image * kemoview_get_gl_buffer_to_bmp(struct kemoviewer_type *kemo_sgl,
                                                            struct kemoview_VAOs *kemo_VAOs,
                                                            struct kemoview_shaders *kemo_shaders);
+    struct gl_texure_image * kemoview_sel_anaglyph_gl_buf_to_rgb(struct kemoviewer_type *kemo_sgl,
+                                                                 struct kemoview_VAOs *kemo_VAOs,
+                                                                 struct kemoview_shaders *kemo_shaders);
     void kemoview_add_quilt_img(int istep_quilt, struct kemoviewer_type *kemo_sgl,
                                 struct kemoview_VAOs *kemo_VAOs,
                                 struct kemoview_shaders *kemo_shaders,
@@ -66,6 +76,7 @@ struct kemoviewer_gl_type{
 
 
 /* subroutines for IO */
+    int kemoview_compare_strings(const char *string1, const char *string2);
     int kemoview_set_data_format_flag(struct kv_string *filename,
                                       struct kv_string *stripped_prefix,
                                       struct kv_string *stripped_ext);
@@ -90,8 +101,10 @@ struct kemoviewer_gl_type{
                                      struct kemoviewer_type *kemo_sgl,
                                      struct kemoviewer_gl_type *kemo_gl);
 
-/* Set Image file format by ID */
+/* Set image file format from extension */
     int kemoview_set_image_file_format_id(struct kv_string *image_ext);
+/* Set movie file format from extension */
+    int kemoview_set_movie_file_format_id(struct kv_string *image_ext);
 /* Write Kemoviwer window image to file without step number */
     void kemoview_write_window_to_file(int iflag_img, struct kv_string *image_prefix,
                                        int npix_x, int npix_y, unsigned char *image);

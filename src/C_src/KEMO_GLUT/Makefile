@@ -13,18 +13,10 @@ GLUT_INCLUDES= \
   $$(GTK3_CFLAGS) \
   $$(GLFW_CFLAGS)
 
-SRC_GLUT_C+= \
-  view_modifier_glfw.c  \
-  render_on_GLFW.c      \
-  movie_from_GLFW_by_FFMPEG.c
-
-ifdef FFMPEG_CFLAGS
-  GLUT_INCLUDES+=  $$(FFMPEG_CFLAGS)
-  SRC_GLUT_C+= \
-    kemoview_FFMPEG_encoder.c
-endif
-
 OBJ_KEMOVIEW_GLUT= $(addsuffix .o,$(basename $(SRC_GLUT_C)) )
+
+OBJS_LIST= OBJS_C
+
 
 #
 #  ------------------------------------------------------------------
@@ -38,8 +30,10 @@ lib_name:
 libtarget:
 
 lib_archve: libtarget
+	@echo '	''$$(AR)' '$$(ARFLUGS)' rcsv '$$@' '$$(OBJ_KEMOVIEW_GLUT)' >> $(MAKENAME)
 
 mod_list:
+	@echo  '$(OBJS_LIST)+= $$(OBJ_KEMOVIEW_GLUT)' >> $(MAKENAME)
 	@echo  OBJ_KEMOVIEW_GLUT=  \\ >> $(MAKENAME)
 	@echo  $(OBJ_KEMOVIEW_GLUT)   >> $(MAKENAME)
 	@echo   >> $(MAKENAME)

@@ -60,12 +60,10 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
                    double *cmapMinValue, int *cmapMinDigit,
                    double *cmapMaxValue, int *cmapMaxDigit)
 {
-	int iplotted = kemoview_get_VIZ_field_param(kemo_sgl, id_model,
-                                                DRAW_ADDRESS_FLAG);
  	*dataMin = kemoview_get_VIZ_data_range(kemo_sgl, id_model,
-                                           ISET_COLOR_MIN, iplotted);
+                                           ISET_COLOR_MIN);
 	*dataMax = kemoview_get_VIZ_data_range(kemo_sgl, id_model,
-                                           ISET_COLOR_MAX, iplotted);
+                                           ISET_COLOR_MAX);
     
     kemoview_get_VIZ_color_w_exp(kemo_sgl, id_model, ISET_COLOR_MIN,
                                  cmapMinValue, cmapMinDigit);
@@ -167,9 +165,9 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
         = kemoview_get_colorbar_draw_flag(kemo_sgl, SURFACE_RENDERING);
     
     [self setSelectedPSFComponentRanges:kemo_sgl];
-    kemoview_get_VIZ_color_w_exp(kemo_sgl,
-                                 SURFACE_RENDERING, ISET_WIDTH,
-                                 &current_value, &i_digit);
+    kemoview_get_PSF_line_width_w_exp(kemo_sgl,
+                                      &current_value,
+                                      &i_digit);
 	self.IsolineWidth =      (CGFloat) current_value;
 	self.IsolineDigit =      (CGFloat) i_digit;
 	self.PSFOpacity = kemoview_get_VIZ_opacity_range(kemo_sgl,
@@ -222,7 +220,7 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
                   activeModel:SURFACE_RENDERING
                      kemoview:kemo_sgl];
 	[_psfFieldMenu selectItemAtIndex:self.PSFSelectedField];
-	[_psfComponentMenu selectItemAtIndex:self.PSFSelectedComponent];
+	[_psfComponentMenu selectItemWithTag:self.PSFSelectedComponent];
 	
 	[_psfPatchDirMatrix selectCellWithTag:self.psfPatchDirectionTag];
 	
@@ -317,52 +315,292 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
                       kemoview:(struct kemoviewer_type *) kemo_sgl
                  componentMenu:(NSPopUpButton *) psfComponentMenu
 {
-    
+    NSMenuItem *menuItem;
     [psfComponentMenu removeAllItems];
     
-    int n_field = kemoview_get_VIZ_field_param(kemo_sgl, id_model,
+    int n_field = kemoview_get_VIZ_field_param(kemo_sgl, (int) id_model,
                                                NUM_FIELD_FLAG);
-    long num_comp = kemoview_get_VIZ_num_component(kemo_sgl, id_model,
+    long num_comp = kemoview_get_VIZ_num_component(kemo_sgl, (int) id_model,
                                                    (int) isel);
     if(n_field < 1){
         [psfComponentMenu addItemWithTitle:@"No data"];
     } else {
         struct kv_string *colorname = kemoview_alloc_kvstring();
-        kemoview_get_VIZ_field_name(kemo_sgl, id_model,
+        kemoview_get_VIZ_field_name(kemo_sgl, (int) id_model,
                                     colorname, (int) isel);
         NSString *stname = [[NSString alloc] initWithUTF8String:colorname->string];
-        
+        NSInteger charalen = [stname length];
+        NSString *partname = [stname substringFromIndex:charalen-4];
+
         if(num_comp == 1){
             [psfComponentMenu addItemWithTitle:@"Scalar"];
+        }else if(num_comp == 3){
+            if(charalen > 4 && [partname compare:@"_sph"] == NSOrderedSame){
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_r]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_R];
+                
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_t]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_T];
+                
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_p]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_P];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_s]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_S];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_z]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_Z];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_x]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_X];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_y]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_Y];
+                    
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_magnitude]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_MAG];
+                    
+            }else if(charalen > 4 && [partname compare:@"_cyl"] == NSOrderedSame){
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_s]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_S];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_p]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_P];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_z]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_Z];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_r]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_R];
+                    
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_t]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_T];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_x]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_X];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_y]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_Y];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_magnitude]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_MAG];
+                    
+            }else{
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_x]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_X];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_y]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_Y];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_z]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_Z];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_r]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_R];
+                    
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_t]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_T];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_p]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_P];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_s]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_S];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_magnitude]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_MAG];
+            }
         } else if(num_comp == 6){
-            [psfComponentMenu addItemWithTitle:@"xx"];
-            [psfComponentMenu addItemWithTitle:@"xy"];
-            [psfComponentMenu addItemWithTitle:@"xz"];
-            [psfComponentMenu addItemWithTitle:@"yy"];
-            [psfComponentMenu addItemWithTitle:@"yz"];
-            [psfComponentMenu addItemWithTitle:@"zz"];
-        }
-        else if(num_comp == 3){
-            NSInteger charalen = [stname length];
-            if(charalen > 4){
-                NSString *partname = [stname substringFromIndex:charalen-4];
-                if([partname compare:@"_sph"] == NSOrderedSame){
-                    [psfComponentMenu addItemWithTitle:@"r"];
-                    [psfComponentMenu addItemWithTitle:@"θ"];
-                    [psfComponentMenu addItemWithTitle:@"φ"];
-                }else if([partname compare:@"_cyl"] == NSOrderedSame){
-                    [psfComponentMenu addItemWithTitle:@"s"];
-                    [psfComponentMenu addItemWithTitle:@"φ"];
-                    [psfComponentMenu addItemWithTitle:@"z"];
-                }else{
-                    [psfComponentMenu addItemWithTitle:@"x"];
-                    [psfComponentMenu addItemWithTitle:@"y"];
-                    [psfComponentMenu addItemWithTitle:@"z"];
-                }
-            } else {
-                [psfComponentMenu addItemWithTitle:@"x"];
-                [psfComponentMenu addItemWithTitle:@"y"];
-                [psfComponentMenu addItemWithTitle:@"z"];
+            if(charalen > 4 && [partname compare:@"_sph"] == NSOrderedSame){
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_rr]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_RR];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_rt]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_RT];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_rp]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_RP];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_tt]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_TT];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_tp]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_TP];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_pp]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_PP];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_ss]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_SS];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_sp]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_SP];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_sz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_SZ];
+                
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_pz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_PZ];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_zz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_ZZ];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_xx]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_XX];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_xy]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_XY];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_xz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_XZ];
+                
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_yy]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_YY];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_yz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:SPH_to_YZ];
+            }else if(charalen > 4 && [partname compare:@"_cyl"] == NSOrderedSame){
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_ss]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_SS];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_sp]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_SP];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_sz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_SZ];
+                
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_pp]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_PP];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_pz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_PZ];
+                
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_zz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_ZZ];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_rr]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_RR];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_rt]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_RT];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_rp]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_RP];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_tt]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_TT];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_tp]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_TP];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_xx]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_XX];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_xy]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_XY];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_xz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_XZ];
+                
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_yy]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_YY];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_yz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:CYL_to_YZ];
+            }else{
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_xx]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_XX];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_xy]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_XY];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_xz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_XZ];
+                
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_yy]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_YY];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_yz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_YZ];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_zz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_ZZ];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_rr]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_RR];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_rt]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_RT];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_rp]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_RP];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_tt]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_TT];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_tp]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_TP];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_pp]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_PP];
+
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_ss]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_SS];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_sp]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_SP];
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_sz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_SZ];
+                
+                [psfComponentMenu addItemWithTitle:[NSString stringWithUTF8String:hd_pz]];
+                menuItem = [psfComponentMenu lastItem];
+                [menuItem setTag:XYZ_to_PZ];
             }
         }
         [stname release];
@@ -375,10 +613,9 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
                  activeModel:(NSInteger) id_model
                     kemoview:(struct kemoviewer_type *) kemo_sgl
 {
-    int iplotted;
-    int n_field = kemoview_get_VIZ_field_param(kemo_sgl, id_model,
+    int n_field = kemoview_get_VIZ_field_param(kemo_sgl, (int) id_model,
                                                NUM_FIELD_FLAG);
-    long num_comp = kemoview_get_VIZ_num_component(kemo_sgl, id_model,
+    long num_comp = kemoview_get_VIZ_num_component(kemo_sgl, (int) id_model,
                                                    (int) isel);
     if(n_field > 0){
 		if(num_comp == 3){
@@ -387,18 +624,12 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
 			self.PSFVectorMenuAcrive = 0;
 		};
 		
-        
-		iplotted = kemoview_get_VIZ_field_param(kemo_sgl,
-                                                SURFACE_RENDERING,
-                                                DRAW_ADDRESS_FLAG);
 		self.PsfMinimumValue = kemoview_get_VIZ_data_range(kemo_sgl,
                                                            SURFACE_RENDERING,
-                                                           ISET_COLOR_MIN,
-                                                           iplotted);
+                                                           ISET_COLOR_MIN);
 		self.PsfMaximumValue = kemoview_get_VIZ_data_range(kemo_sgl,
                                                            SURFACE_RENDERING,
-                                                           ISET_COLOR_MAX,
-                                                           iplotted);
+                                                           ISET_COLOR_MAX);
 	}
 	return;
 }
@@ -721,10 +952,9 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
 - (IBAction) SetIsolineWidth:(id)pSender
 {
     struct kemoviewer_type *kemo_sgl = [_kmv KemoViewPointer];
-    kemoview_set_VIZ_color_value_w_exp(SURFACE_RENDERING, ISET_WIDTH,
-                                       (double) self.IsolineWidth,
-                                       (int) self.IsolineDigit,
-                                       kemo_sgl);
+    kemoview_set_PSF_line_width_w_exp((double) self.IsolineWidth,
+                                      (int) self.IsolineDigit,
+                                      kemo_sgl);
 	[_metalView UpdateImage:kemo_sgl];
 }
 
@@ -779,17 +1009,17 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
                        colorwell:(NSColorWell *) viewColorWell
 {
     CGFloat redBG, greenBG, blueBG, opacityBG;
-    double rgba[4];
+    float rgba[4];
     
     int id_model = (int) [_kemoviewControl CurrentControlModel];
     
     NSColor *nsPSFPatchColor = [viewColorWell color];
     [nsPSFPatchColor getRed:&redBG green:&greenBG blue:&blueBG alpha:&opacityBG ];
     
-    rgba[0] = (double) redBG;
-    rgba[1] = (double) greenBG;
-    rgba[2] = (double) blueBG;
-    rgba[3] = (double) opacityBG;
+    rgba[0] = (float) redBG;
+    rgba[1] = (float) greenBG;
+    rgba[2] = (float) blueBG;
+    rgba[3] = (float) opacityBG;
     self.PSFOpacity = opacityBG;
     
     kemoview_set_VIZ_single_color(rgba, id_model, kemo_sgl);
@@ -799,8 +1029,7 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
                   colorwell:(NSColorWell *) viewColorWell
 {
     int id_model = (int) [_kemoviewControl CurrentControlModel];
-    kemoview_set_constant_opacity((double) const_opacity,
-                                  id_model, kemo_sgl);
+    kemoview_set_constant_opacity(const_opacity, id_model, kemo_sgl);
 
     NSColor *OriginalWellColor = [PSFPatchColorWell color];
     NSColor *NewWellColor = [OriginalWellColor colorWithAlphaComponent:const_opacity];

@@ -9,10 +9,6 @@
 
 #include "kemoview_gtk_rotation_menu.h"
 
-#define X_AXIS 1
-#define Y_AXIS 2
-#define Z_AXIS 3
-
 struct rotation_gtk_menu * init_rotation_menu_box(void){
 	struct rotation_gtk_menu *rot_gmenu
 			= (struct rotation_gtk_menu *)  malloc(sizeof(struct rotation_gtk_menu));
@@ -85,22 +81,20 @@ static void rotation_save_CB(GtkButton *button, gpointer user_data){
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
 
 	int id_image;
-    kemoview_gtk_save_file_select(button, G_OBJECT(entry));
+    kemoview_gtk3_save_file_select(button, G_OBJECT(entry));
 	struct kv_string *filename = kemoview_init_kvstring_by_string(gtk_entry_get_text(entry));
     struct kv_string *stripped_ext = kemoview_alloc_kvstring();
 	struct kv_string *file_prefix = kemoview_alloc_kvstring();
 	
 	kemoview_get_ext_from_file_name(filename, file_prefix, stripped_ext);
 	id_image = kemoview_set_image_file_format_id(stripped_ext);
-	if(id_image < 0) {
-		id_image = rot_gmenu->id_fmt_rot;
-	};
+	if(id_image < 0){id_image = rot_gmenu->id_fmt_rot;};
 	if(id_image == 0) return;
 	kemoview_free_kvstring(stripped_ext);
 	kemoview_free_kvstring(filename);
 	
 	gtk_window_set_focus(GTK_WINDOW(window), NULL);
-    sel_write_rotate_views(kemo_gl, rot_gmenu->id_fmt_rot, file_prefix,
+    sel_write_rotate_views(kemo_gl, id_image, file_prefix,
                            rot_gmenu->i_FPS, rot_gmenu->iaxis_rot, rot_gmenu->inc_deg);
 	
 	return;

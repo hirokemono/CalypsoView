@@ -47,71 +47,9 @@ double cal_psf_grid_range(long nnod_viz, double *xyzw_viz,
 	return rmax_psf;
 }
 
-
-void take_minmax_psf_each_component(long nnod_viz, long nfield, long ncomptot,
-                                    long *istack_comp, double *d_nod, double *d_amp,
-                                    double *d_min, double *d_max){
-    int ifld, n;
-    long icomp;
-    
-    for (ifld = 0; ifld < nfield; ifld++){
-        for(n = 0; n < nnod_viz; n++) d_amp[n*nfield + ifld] = 0.0;
-        for (icomp = istack_comp[ifld]; icomp < istack_comp[ifld+1]; icomp++){
-            for (n = 0; n < nnod_viz; n++){
-                d_amp[n*nfield + ifld] = d_amp[n*nfield + ifld]
-                + d_nod[n*ncomptot + icomp] * d_nod[n*ncomptot + icomp];
-            };
-        };
-        for (n = 0; n < nnod_viz; n++){
-            d_amp[n*nfield + ifld] = sqrt(d_amp[n*nfield + ifld]);
-        };
-    };
-    
-    for (icomp = 0; icomp < ncomptot; icomp++){
-        d_min[icomp] = d_nod[icomp];
-        d_max[icomp] = d_nod[icomp];
-        for (n = 1; n < nnod_viz; n++){
-            if ( d_nod[n*ncomptot + icomp] < d_min[icomp] )
-            {
-                d_min[icomp] = d_nod[n*ncomptot + icomp];
-            };
-            if ( d_nod[n*ncomptot + icomp] > d_max[icomp] )
-            {
-                d_max[icomp] = d_nod[n*ncomptot + icomp];
-            };
-        };
-        
-        if (d_min[icomp] >= d_max[icomp]) {
-            d_min[icomp] = ZERO;
-            d_max[icomp] = ONE;
-        }
-    }
-    return;
-}
-
-void take_minmax_viz_fields(long nfield, long *istack_comp,
-                            double *d_min, double *d_max,
-                            double *amp_min, double *amp_max){
-    int ifld;
-    long icomp, ist, ied;
-	for (ifld = 0; ifld < nfield; ifld++){
-        ist = istack_comp[ifld];
-        ied = istack_comp[ifld+1];
-		amp_min[ifld] = d_min[ist];
-		amp_max[ifld] = d_max[ist];
-        
-		for(icomp=ist+1; icomp<ied; icomp++){
-			if (d_min[icomp] < amp_min[ifld]){amp_min[ifld] = d_min[icomp];};
-			if (d_max[icomp] > amp_max[ifld]){amp_max[ifld] = d_max[icomp];};
-		};
-	};
-	
-	return;
-}
-
 void cal_colat_and_longitude(long nadded_for_phi0,
                              long nnod_viz, double *xyzw_viz, 
-                             double *rt_viz){
+                             double *angle_viz){
     long i;
     double pi = FOUR * atan(ONE);
     double rtpw[4];
@@ -119,20 +57,20 @@ void cal_colat_and_longitude(long nadded_for_phi0,
     for(i=0;i<nnod_viz;i++){
         xyzw_to_rtpw_c(IONE, &xyzw_viz[4*i], rtpw);
         
-        rt_viz[2*i  ] = rtpw[1];
-        rt_viz[2*i+1] = rtpw[2];
-        rt_viz[2*i+1] = fmod(rtpw[2]+pi,(TWO*pi));
-        if(rt_viz[2*i+1]*rt_viz[2*i+1] < 1.0e-25){
-            rt_viz[2*i+1] = TWO * pi;
+        angle_viz[2*i  ] = rtpw[1];
+        angle_viz[2*i+1] = rtpw[2];
+        angle_viz[2*i+1] = fmod(rtpw[2]+pi,(TWO*pi));
+        if(angle_viz[2*i+1]*angle_viz[2*i+1] < 1.0e-25){
+            angle_viz[2*i+1] = TWO * pi;
         }
 
     }
 
     for(i=nnod_viz-2.0*nadded_for_phi0;i<nnod_viz-nadded_for_phi0;i++){
-//        rt_viz[2*i+1] = 0.;
+//        angle_viz[2*i+1] = 0.;
     }
     for(i=nnod_viz-nadded_for_phi0;i<nnod_viz;i++){
-        rt_viz[2*i+1] = 0.0;
+        angle_viz[2*i+1] = 0.0;
     }
     return;
 }
@@ -153,3 +91,87 @@ void shift_longitude(double add_phi, long nnod_viz, double *xyzw_viz){
     return;
 }
 
+
+void pick_component_from_viz_field(int id_field, int id_coord, int nd,
+                                    long nnod_viz, double *angle_viz,
+                                    long ncomptot, int ist_field, double *d_nod,
+                                    double *d_pick){
+    int inod;
+#pragma omp parallel for
+    for(inod = 0; inod < nnod_viz; inod++){
+        d_pick[inod] = (double) pick_one_component_c(id_field, id_coord, nd,
+                                                     angle_viz[2*inod], angle_viz[2*inod+1],
+                                                     &d_nod[ncomptot*inod + ist_field]);
+    };
+    return;
+}
+
+static double take_minimum_psf_component(long nnod_viz, long nstride, double *d_nod){
+    int inod;
+    double d_min = d_nod[0];
+#pragma omp parallel for reduction(min:d_min)
+    for(inod = 0; inod < nnod_viz; inod++){
+        if(d_nod[inod*nstride] < d_min){d_min = d_nod[inod*nstride];};
+    };
+    return d_min;
+}
+
+static double take_maximum_psf_component(long nnod_viz, long nstride, double *d_nod){
+    int inod;
+    double d_max = d_nod[0];
+#pragma omp parallel for reduction(max:d_max)
+    for(inod = 0; inod < nnod_viz; inod++){
+        if(d_nod[inod*nstride] > d_max){d_max = d_nod[inod*nstride];};
+    };
+    return d_max;
+}
+
+void take_minmax_psf_each_component(long nnod_viz, long nstride, double *d_nod,
+                                    double *d_min, double *d_max){
+    *d_min = take_minimum_psf_component(nnod_viz, nstride, d_nod);
+    *d_max = take_maximum_psf_component(nnod_viz, nstride, d_nod);
+    if (*d_min >= *d_max){
+        *d_min = ZERO;
+        *d_max = ONE;
+    }
+}
+
+void take_minmax_psf_all_components(long nnod_viz, long ncomptot, double *d_nod,
+                                    double *d_min, double *d_max){
+    long icomp;
+    for(icomp = 0; icomp < ncomptot; icomp++){
+        take_minmax_psf_each_component(nnod_viz, ncomptot, &d_nod[icomp],
+                                       &d_min[icomp], &d_max[icomp]);
+    }
+    return;
+}
+
+void take_minmax_psf_picked_components(int if_draw_viz, int ipick_draw_viz,
+                                       long nnod_viz, double *angle_viz,
+                                       long nfield, long *istack_comp, long *istack_pick,
+                                       int *id_coord, long ncomptot, double *d_nod,
+                                       double *d_pick, double *pick_min, double *pick_max){
+    long ifld, ncomp;
+    long ist, nd, npick;
+    for(ifld = 0; ifld < nfield; ifld++){
+        ncomp = istack_comp[ifld+1] - istack_comp[ifld];
+        npick = istack_pick[ifld+1] - istack_pick[ifld];
+        ist =   istack_pick[ifld];
+        for(nd = 0; nd < npick; nd++){
+            pick_component_from_viz_field((int) ncomp, id_coord[ifld], (int) nd,
+                                          nnod_viz, angle_viz,
+                                          ncomptot, (int) istack_comp[ifld], d_nod,
+                                          d_pick);
+            take_minmax_psf_each_component(nnod_viz, (long) IONE, d_pick,
+                                           &pick_min[nd+ist], &pick_max[nd+ist]);
+        };
+    };
+    
+    ifld = if_draw_viz;
+    ncomp = istack_comp[ifld+1] - istack_comp[ifld];
+    pick_component_from_viz_field((int) ncomp, id_coord[ifld], ipick_draw_viz,
+                                  nnod_viz, angle_viz,
+                                  ncomptot, (int) istack_comp[ifld], d_nod,
+                                  d_pick);
+    return;
+}

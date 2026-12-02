@@ -100,8 +100,8 @@ void init_draw_mul_psf(struct kemoview_mul_psf *kemo_mul_psf, struct psf_data *u
     
 	if(kemo_mul_psf->psf_a->num_loaded == kemo_mul_psf->psf_a->nlimit_loaded){
         dealloc_psf_cutting_4_map(kemo_mul_psf->psf_m[id_load]->map_itp);
-		dealloc_draw_psf_flags(kemo_mul_psf->psf_d[id_load]->nfield,
-                               kemo_mul_psf->psf_d[id_load]->ncomptot,
+		dealloc_draw_psf_flags(kemo_mul_psf->psf_d[id_load]->ncomptot,
+                               kemo_mul_psf->psf_d[id_load]->npicktot,
                                kemo_mul_psf->psf_m[id_load]);
         dealloc_edge_data_4_psf(kemo_mul_psf->psf_d[id_load]->nele_viz,
                                 kemo_mul_psf->psf_n[id_load]->psf_edge);
@@ -111,7 +111,9 @@ void init_draw_mul_psf(struct kemoview_mul_psf *kemo_mul_psf, struct psf_data *u
 	
     kemo_mul_psf->psf_m[id_load]->map_itp = alloc_psf_cutting_4_map();
     kemo_mul_psf->psf_m[id_load]->nadded_for_phi0 
-        = set_psf_data_by_UCD(kemo_mul_psf->psf_m[id_load]->map_itp,
+        = set_psf_data_by_UCD(kemo_mul_psf->psf_m[id_load]->if_draw_viz,
+                              kemo_mul_psf->psf_m[id_load]->ipick_draw_viz,
+                              kemo_mul_psf->psf_m[id_load]->map_itp,
                               kemo_mul_psf->psf_d[id_load],
                               kemo_mul_psf->psf_n[id_load], ucd_tmp);
 
@@ -125,8 +127,8 @@ void init_draw_mul_psf(struct kemoview_mul_psf *kemo_mul_psf, struct psf_data *u
 void close_PSF_view(struct kemoview_mul_psf *kemo_mul_psf){
     int i_current = kemo_mul_psf->psf_a->id_current;
     dealloc_psf_cutting_4_map(kemo_mul_psf->psf_m[i_current]->map_itp);
-	dealloc_draw_psf_flags(kemo_mul_psf->psf_d[i_current]->nfield,
-                           kemo_mul_psf->psf_d[i_current]->ncomptot,
+	dealloc_draw_psf_flags(kemo_mul_psf->psf_d[i_current]->ncomptot,
+                           kemo_mul_psf->psf_d[i_current]->npicktot,
                            kemo_mul_psf->psf_m[i_current]);
     dealloc_edge_data_4_psf(kemo_mul_psf->psf_d[i_current]->nele_viz,
                             kemo_mul_psf->psf_n[i_current]->psf_edge);
@@ -192,13 +194,22 @@ void set_each_PSF_field_param(int selected, int input,
                               struct psf_data *viz_data,
                               struct psf_menu_val *viz_menu){
 	if(selected == FIELD_SEL_FLAG){
-        set_VIZ_field(input, viz_data->data_name[selected],
-                      viz_data->istack_comp, viz_menu);
+        set_VIZ_field(input, viz_data->data_name[input],
+                      viz_data->istack_comp, viz_data->istack_pick,
+                       viz_menu);
 	}else if(selected == COMPONENT_SEL_FLAG){
         int i_field = viz_menu->if_draw_viz;
         set_VIZ_component(input, viz_data->data_name[i_field],
-                          viz_data->istack_comp, viz_menu);
+                          viz_data->istack_pick, viz_menu);
 	};
+    
+    pick_component_from_viz_field(viz_menu->ncomp_draw_viz,
+                                  viz_data->id_coord[viz_menu->if_draw_viz],
+                                  viz_menu->ic_draw_viz,
+                                  (int) viz_data->nnod_viz, viz_data->angle_viz,
+                                  (int) viz_data->ncomptot, viz_menu->ist_draw_viz,
+                                  viz_data->d_nod, viz_data->d_pick);
+    viz_menu->cmap_viz = viz_menu->cmap_viz_pick[viz_menu->ipick_draw_viz];
 	return;
 };
 
@@ -215,8 +226,6 @@ long get_VIZ_field_param(int selected,
         output = send_field_draw_each_VIZ(viz_menu);
     }else if(selected == COMPONENT_SEL_FLAG){
         output = send_draw_comp_id_VIZ(viz_menu);
-    }else if(selected == DRAW_ADDRESS_FLAG){
-        output = send_draw_component_VIZ(viz_menu);
     }else if(selected == COORDINATE_FLAG){
         output = send_coordinate_id_VIZ(viz_data, viz_menu);
     };
@@ -345,20 +354,19 @@ void get_VIZ_color_w_exp(int selected, struct psf_menu_val *viz_menu,
 		data = get_VIZ_color_table_min(viz_menu);
 	}else if(selected == ISET_COLOR_MAX){
 		data = get_each_PSF_color_table_max(viz_menu);
-    }else if(selected == ISET_WIDTH){
-        data = get_VIZ_line_width(viz_menu);
     };
     find_order_digit(data, value, i_digit);
     return;
 };
 
-double get_VIZ_data_range(int selected, int icomp,
+double get_VIZ_data_range(int selected,
+                          struct psf_menu_val *viz_menu,
                           struct psf_data *viz_d){
 	double value = 0.0;
 	if(selected == ISET_COLOR_MIN){
-		value = send_VIZ_data_min(viz_d, icomp);
+		value = send_VIZ_data_min(viz_d, viz_menu->ipick_draw_viz);
 	}else if(selected == ISET_COLOR_MAX){
-		value = send_VIZ_data_max(viz_d, icomp);
+		value = send_VIZ_data_max(viz_d, viz_menu->ipick_draw_viz);
 	};
 	return value;
 }
@@ -450,9 +458,4 @@ int send_psf_file_dir_prefix(struct kemoview_mul_psf *kemo_mul_psf,
     return send_each_psf_file_dir_prefix(kemo_mul_psf->psf_m[i_current],
                                          stripped_dir, stripped_filehead);
 };
-
-struct colormap_params * link_active_colormap_param(struct psf_menu_val *viz_menu){
-    long icomp =    send_draw_component_VIZ(viz_menu);
-    return viz_menu->cmap_viz_comp[icomp];
-}
 

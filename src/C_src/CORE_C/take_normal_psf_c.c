@@ -252,30 +252,26 @@ static void take_rms_ave_psf(struct psf_data *viz_s,
 	return;
 }
 
-void take_normal_psf(long nadded_for_phi0,
-                     struct psf_data *viz_s,
+void take_normal_psf(struct psf_data *viz_s,
                      struct psf_normals *psf_n){
     viz_s->rmax_psf = cal_psf_grid_range(viz_s->nnod_viz, viz_s->xyzw_viz,
                                          viz_s->xmin_psf, viz_s->xmax_psf,
                                          viz_s->center_psf);
-    cal_colat_and_longitude(nadded_for_phi0, 
-                            viz_s->nnod_viz, viz_s->xyzw_viz,
-                            psf_n->rt_viz);
     take_normal_ele_psf(viz_s, psf_n);
 	take_normal_nod_psf(viz_s, psf_n);
 	return;
 }
 
-void take_minmax_psf(struct psf_data *viz_s,
+void take_minmax_psf(int if_draw_viz, int ipick_draw_viz,
+                     struct psf_data *viz_s,
                      struct psf_normals *psf_n){
 	take_rms_ave_psf(viz_s, psf_n);
-    take_minmax_psf_each_component(viz_s->nnod_viz,
-                                   viz_s->nfield, viz_s->ncomptot,
-                                   viz_s->istack_comp,
-                                   viz_s->d_nod, viz_s->d_amp,
+    take_minmax_psf_all_components(viz_s->nnod_viz, viz_s->ncomptot, viz_s->d_nod,
                                    viz_s->d_min, viz_s->d_max);
-    take_minmax_viz_fields(viz_s->nfield, viz_s->istack_comp,
-                           viz_s->d_min, viz_s->d_max,
-                           viz_s->amp_min, viz_s->amp_max);
+    take_minmax_psf_picked_components(if_draw_viz, ipick_draw_viz,
+                                      viz_s->nnod_viz, viz_s->angle_viz,
+                                      viz_s->nfield, viz_s->istack_comp, viz_s->istack_pick,
+                                      viz_s->id_coord, viz_s->ncomptot, viz_s->d_nod,
+                                      viz_s->d_pick, viz_s->pick_min, viz_s->pick_max);
 	return;
 }

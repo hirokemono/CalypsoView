@@ -9,6 +9,13 @@
 #include "kemoviewer_gl.h"
 
 /*  OpenGL routines */
+void kemoview_set_debug_flag(int iflag, struct kemoviewer_gl_type *kemo_gl){
+    kemo_gl->iflag_debug_kemoview = iflag;
+    return;
+};
+int kemoview_debug_flag(struct kemoviewer_gl_type *kemo_gl){return kemo_gl->iflag_debug_kemoview;};
+
+
 struct kemoviewer_gl_type * kemoview_allocate_gl_pointers(struct kemoviewer_type *kemoviewer){
     struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) malloc(sizeof(struct kemoviewer_gl_type));
     if(kemo_gl == NULL){
@@ -43,8 +50,8 @@ void kemoview_gl_background_color(struct kemoviewer_type *kemoviewer){
 void kemoview_init_gl_background_color(struct kemoviewer_type *kemoviewer){
     init_bg_color_kemoview(kemoviewer->kemo_mesh->bg_color,
                            kemoviewer->kemo_mesh->text_color);
-    set_bg_color_kemoview(kemoviewer->kemo_mesh->bg_color,
-                          kemoviewer->kemo_mesh->text_color);
+    set_text_color_kemoview(kemoviewer->kemo_mesh->bg_color,
+                            kemoviewer->kemo_mesh->text_color);
     return;
 };
 
@@ -109,6 +116,15 @@ struct gl_texure_image * kemoview_get_gl_buffer_to_bmp(struct kemoviewer_type *k
     return image_t;
 };
 
+struct gl_texure_image * kemoview_sel_anaglyph_gl_buf_to_rgb(struct kemoviewer_type *kemo_sgl,
+                                                             struct kemoview_VAOs *kemo_VAOs,
+                                                             struct kemoview_shaders *kemo_shaders){
+    struct gl_texure_image *image_t = select_anaglyph_to_rgb_gl(kemo_sgl,
+                                                                kemo_VAOs,
+                                                                kemo_shaders);
+    return image_t;
+};
+
 void kemoview_add_quilt_img(int istep_quilt, struct kemoviewer_type *kemo_sgl,
                             struct kemoview_VAOs *kemo_VAOs,
                             struct kemoview_shaders *kemo_shaders,
@@ -121,6 +137,11 @@ void kemoview_add_quilt_img(int istep_quilt, struct kemoviewer_type *kemo_sgl,
                         image_t->texure_rgba, image_quilt);
     dealloc_kemoview_gl_texure(image_t);
     return;
+};
+
+
+int kemoview_compare_strings(const char *string1, const char *string2){
+    return cmp_no_case_c(string1, string2);
 };
 
 int kemoview_set_data_format_flag(struct kv_string *filename,
@@ -170,12 +191,12 @@ void * kemoview_link_active_colormap_param(int id_model,
                                            struct kemoviewer_gl_type *kemo_gl){
     struct colormap_params * cmap_params;
     if(id_model == FIELDLINE_RENDERING){
-        cmap_params = link_active_colormap_param(kemo_gl->kemoview_data->kemo_fline->fline_m);
+        cmap_params = kemo_gl->kemoview_data->kemo_fline->fline_m->cmap_viz;
     }else if(id_model == TRACER_RENDERING){
-        cmap_params =  link_active_colormap_param(kemo_gl->kemoview_data->kemo_tracer->tracer_m);
+        cmap_params = kemo_gl->kemoview_data->kemo_tracer->tracer_m->cmap_viz;
     }else{
         int i_current = get_curent_PSF_ID(kemo_gl->kemoview_data->kemo_mul_psf->psf_a);
-        cmap_params = link_active_colormap_param(kemo_gl->kemoview_data->kemo_mul_psf->psf_m[i_current]);
+        cmap_params = kemo_gl->kemoview_data->kemo_mul_psf->psf_m[i_current]->cmap_viz;
     }
     return (void *) cmap_params;
 }
@@ -185,6 +206,9 @@ void * kemoview_link_active_colormap_param(int id_model,
 #ifdef PNG_OUTPUT
 int kemoview_set_image_file_format_id(struct kv_string *image_ext){
     return set_image_format_id_by_ext(image_ext->string);
+}
+int kemoview_set_movie_file_format_id(struct kv_string *image_ext){
+    return set_movie_format_id_by_ext(image_ext->string);
 }
 
 void kemoview_write_window_to_file(int iflag_img, struct kv_string *image_prefix,

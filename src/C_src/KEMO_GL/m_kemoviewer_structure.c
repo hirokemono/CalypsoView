@@ -21,8 +21,9 @@ struct kemoviewer_type * kemoview_allocate_single_viwewer_struct(void){
 	/*! Initialize mesh data*/
 	struct kemoviewer_type *kemoviewer_data 
 		= (struct kemoviewer_type *)malloc(sizeof(struct kemoviewer_type));
-    kemoviewer_data->image_format_id = SAVE_PNG;
-    
+    kemoviewer_data->id_def_image_format = SAVE_PNG;
+    kemoviewer_data->id_def_movie_format = SAVE_PNG;
+
 	kemoview_allocate_pointers(kemoviewer_data);
     
 	init_kemoview_array(kemoviewer_data->kemo_mul_psf->psf_a);
@@ -90,14 +91,14 @@ int kemoview_get_number_of_threads(struct kemoviewer_type *kemoviewer){
 void kemoview_init_background_color(struct kemoviewer_type *kemoviewer){
     init_bg_color_kemoview(kemoviewer->kemo_mesh->bg_color,
                            kemoviewer->kemo_mesh->text_color);
-    set_bg_color_kemoview(kemoviewer->kemo_mesh->bg_color,
-                          kemoviewer->kemo_mesh->text_color);
+    set_text_color_kemoview(kemoviewer->kemo_mesh->bg_color,
+                            kemoviewer->kemo_mesh->text_color);
 };
 void kemoview_set_background_color(float color[4],
                                    struct kemoviewer_type *kemoviewer) {
     copy_rgba_color_c(color, kemoviewer->kemo_mesh->bg_color);
-    set_bg_color_kemoview(kemoviewer->kemo_mesh->bg_color,
-                          kemoviewer->kemo_mesh->text_color);
+    set_text_color_kemoview(kemoviewer->kemo_mesh->bg_color,
+                            kemoviewer->kemo_mesh->text_color);
 };
 void kemoview_get_background_color(struct kemoviewer_type *kemoviewer,
                                    float color[4]){
@@ -261,6 +262,9 @@ void kemoview_init_lighting(struct kemoviewer_type *kemoviewer){
 void kemoview_alloc_phong_light_list(int num, struct kemoviewer_type *kemoviewer){
 	alloc_phong_light_list(kemoviewer->kemo_buffers->kemo_lights, num);
 };
+void kemoview_realloc_phong_light_list(int num, struct kemoviewer_type *kemoviewer){
+	realloc_phong_light_list(kemoviewer->kemo_buffers->kemo_lights, num);
+};
 
 void kemoview_delete_phong_light_list(int i_delete, struct kemoviewer_type *kemoviewer){
 	delete_phong_light_list(kemoviewer->kemo_buffers->kemo_lights, i_delete);
@@ -412,12 +416,15 @@ void kemoview_set_view_integer(int selected, int ivalue,
         set_gl_tube_corners(kemoviewer->view_s, ivalue);
     }else if(selected == IMAGE_FORMAT_FLAG){
         set_default_image_format_id(kemoviewer, ivalue);
+    }else if(selected == MOVIE_FORMAT_FLAG){
+        set_default_movie_format_id(kemoviewer, ivalue);
 	}
 	return;
 };
 
+
 int kemoview_get_view_integer(struct kemoviewer_type *kemoviewer,
-                               int selected){
+                              int selected){
     int ivalue = 0;
     if(selected == ISET_PIXEL_X){
         ivalue = send_gl_windowsize_x(kemoviewer->view_s);
@@ -433,6 +440,8 @@ int kemoview_get_view_integer(struct kemoviewer_type *kemoviewer,
         ivalue = send_gl_tube_corners(kemoviewer->view_s);
     }else if(selected == IMAGE_FORMAT_FLAG){
         ivalue = send_default_image_format_id(kemoviewer);
+    }else if(selected == MOVIE_FORMAT_FLAG){
+        ivalue = send_default_movie_format_id(kemoviewer);
     }
     return ivalue;
 };
@@ -620,7 +629,7 @@ void kemoview_get_full_path_file_name(struct kemoviewer_type *kemoviewer,
 int kemoview_get_full_path_file_prefix_step(struct kemoviewer_type *kemoviewer, int id_model,
                                             struct kv_string *psf_filehead, int *i_file_step){
     struct psf_menu_val * viz_menu = select_viz_menu_structure(id_model, kemoviewer);
-    long i_format = send_VIZ_file_prefix_step_format(viz_menu, psf_filehead, i_file_step);
+    int i_format = (int) send_VIZ_file_prefix_step_format(viz_menu, psf_filehead, i_file_step);
     return i_format;
 }
 
@@ -714,6 +723,21 @@ long kemoview_get_VIZ_num_component(struct kemoviewer_type *kemoviewer,
     }
     return ncomp;
 };
+
+long kemoview_get_VIZ_num_pick_comps(struct kemoviewer_type *kemoviewer,
+                                     int id_model, int i){
+    long ncomp;
+    if(id_model == FIELDLINE_RENDERING){
+        ncomp =  send_VIZ_num_pick_items(kemoviewer->kemo_fline->fline_d, i);
+    }else if(id_model == TRACER_RENDERING){
+        ncomp =  send_VIZ_num_pick_items(kemoviewer->kemo_tracer->tracer_d, i);
+    }else{
+        int i_current = kemoviewer->kemo_mul_psf->psf_a->id_current;
+        ncomp =  send_VIZ_num_pick_items(kemoviewer->kemo_mul_psf->psf_d[i_current], i);
+    }
+    return ncomp;
+};
+
 void kemoview_get_VIZ_field_name(struct kemoviewer_type *kemoviewer, int id_model,
                                  struct kv_string *colorname, int i){
     if(id_model == FIELDLINE_RENDERING){
@@ -1012,20 +1036,33 @@ double kemoview_get_VIZ_opacity_range(struct kemoviewer_type *kemoviewer,
     return value;
 };
 
-void kemoview_set_VIZ_color_value_w_exp(int id_model, int selected,
-                                        double value, int i_digit,
-                                        struct kemoviewer_type *kemoviewer){
-    double data = const_from_digit_order(value, i_digit);
-    if(id_model == FIELDLINE_RENDERING){
-        set_VIZ_line_width(data, kemoviewer->kemo_fline->fline_m);
-    }else if(id_model == TRACER_RENDERING){
-        set_VIZ_line_width(data, kemoviewer->kemo_tracer->tracer_m);
-    }else{
-        int i_current = kemoviewer->kemo_mul_psf->psf_a->id_current;
-        set_VIZ_line_width(data, kemoviewer->kemo_mul_psf->psf_m[i_current]);
-    };
+void kemoview_set_PSF_line_width_w_exp(double value, int i_digit,
+                                       struct kemoviewer_type *kemoviewer){
+    int i_current = kemoviewer->kemo_mul_psf->psf_a->id_current;
+    set_VIZ_line_width_by_exp(value, i_digit, kemoviewer->kemo_mul_psf->psf_m[i_current]);
+};
+void kemoview_set_Fline_line_width_w_exp(double value, int i_digit,
+                                         struct kemoviewer_type *kemoviewer){
+    set_VIZ_line_width_by_exp(value, i_digit, kemoviewer->kemo_fline->fline_m);
+};
+void kemoview_set_Tracer_line_width_w_exp(double value, int i_digit,
+                                          struct kemoviewer_type *kemoviewer){
+    set_VIZ_line_width_by_exp(value, i_digit, kemoviewer->kemo_tracer->tracer_m);
 };
 
+void kemoview_get_PSF_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+                                       double *value, int *i_digit){
+    struct psf_menu_val * viz_menu = select_viz_menu_structure(SURFACE_RENDERING, kemoviewer);
+    find_order_digit(get_VIZ_line_width(viz_menu), value, i_digit);
+};
+void kemoview_get_Fline_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+                                         double *value, int *i_digit){
+    find_order_digit(get_VIZ_line_width(kemoviewer->kemo_fline->fline_m), value, i_digit);
+};
+void kemoview_get_Tracer_line_width_w_exp(struct kemoviewer_type *kemoviewer,
+                                          double *value, int *i_digit){
+    find_order_digit(get_VIZ_line_width(kemoviewer->kemo_tracer->tracer_m), value, i_digit);
+};
 
 void kemoview_set_each_VIZ_vector_w_exp(int selected, double value, int i_digit,
                                         int id_model, struct kemoviewer_type *kemoviewer){
@@ -1047,7 +1084,7 @@ void kemoview_get_VIZ_color_w_exp(struct kemoviewer_type *kemoviewer, int id_mod
 	return;
 };
 
-void kemoview_set_VIZ_single_color(double *rgba, int id_model,
+void kemoview_set_VIZ_single_color(float *rgba, int id_model,
                                    struct kemoviewer_type *kemoviewer){
     if(id_model == FIELDLINE_RENDERING){
         set_VIZ_fixed_color(kemoviewer->kemo_fline->fline_d,
@@ -1065,7 +1102,7 @@ void kemoview_set_VIZ_single_color(double *rgba, int id_model,
     }
 }
 
-void kemoview_set_constant_opacity(double opacity, int id_model,
+void kemoview_set_constant_opacity(float opacity, int id_model,
                                    struct kemoviewer_type *kemoviewer){
     if(id_model == FIELDLINE_RENDERING){
         set_VIZ_constant_opacity(kemoviewer->kemo_fline->fline_d,
@@ -1131,16 +1168,19 @@ void kemoview_write_colormap_file(struct kv_string *filename, int id_model,
 }
 
 double kemoview_get_VIZ_data_range(struct kemoviewer_type *kemoviewer,
-                                   int id_model, int selected, int icomp){
+                                   int id_model, int selected){
     if(id_model == FIELDLINE_RENDERING){
-        return get_VIZ_data_range(selected, icomp,
+        return get_VIZ_data_range(selected,
+                                  kemoviewer->kemo_fline->fline_m,
                                   kemoviewer->kemo_fline->fline_d);
     }else if(id_model == TRACER_RENDERING){
-        return get_VIZ_data_range(selected, icomp,
+        return get_VIZ_data_range(selected,
+                                  kemoviewer->kemo_tracer->tracer_m,
                                   kemoviewer->kemo_tracer->tracer_d);
     }else{
         int i_current = kemoviewer->kemo_mul_psf->psf_a->id_current;
-        return get_VIZ_data_range(selected, icomp,
+        return get_VIZ_data_range(selected,
+                                  kemoviewer->kemo_mul_psf->psf_m[i_current],
                                   kemoviewer->kemo_mul_psf->psf_d[i_current]);
     }
 };
@@ -1300,3 +1340,10 @@ struct kv_string * kemoview_get_group_name(struct kemoviewer_type *kemoviewer,
     } 
     return groupname;
 };
+
+ /* Basic text treatment */
+
+int kemoview_compare_string(int length, const char *string1, const char *string2){
+    return compare_string(length, string1, string2);
+};
+

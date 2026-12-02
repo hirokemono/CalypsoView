@@ -78,6 +78,8 @@ all: makemake
 	cd $(MAKEDIR); $(GMAKE)
 
 depends:
+	mkdir -p $(MAKEDIR)
+	mkdir -p $(BUILDDIR)
 	@echo "# Construct dependencies"; \
 	cd $(MHDDIR) ; \
 		$(GMAKE) \
@@ -110,7 +112,7 @@ depends:
 		CXX="$(CXX)" \
 		depends
 
-makemake:
+makemake: depends
 	@echo "# Construct Makefile"; \
 	cd $(MHDDIR) ; \
 		$(GMAKE) \
@@ -151,6 +153,7 @@ install:
 		$(GMAKE) install
 
 clean:
+	mkdir -p $(MAKEDIR)
 	for dir in $(MAKEDIR) $(MHDDIR) ; do \
 	echo "# cleaning $${dir} directory..."; \
 		( cd $${dir}; \

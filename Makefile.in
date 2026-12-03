@@ -54,10 +54,6 @@ X_LIBS= @X_LIBS@ -lm
 OPENGL_INC = @GL_INC@
 OPENGL_LIBS= @GL_LIBS@
 #
-#   GTK+ settings (Requirement: OpenGL, libpng)
-GTK3_CFLAGS= @GTK3_CFLAGS@
-GTK3_LIBS= @GTK3_LIBS@
-#
 #   GLFW settings (Requirement: OpenGL, libpng)
 #
 PKGFLAGS_GLFW= @PKGFLAGS_GLFW@
@@ -70,9 +66,48 @@ PKGFLAGS_FFMPEG=  @PKGFLAGS_FFMPEG@
 FFMPEG_CFLAGS=    @FFMPEG_CFLAGS@
 FFMPEG_LIBS=      @FFMPEG_LIBS@
 #
+#   GTK+ Ver.3 settings (Requirement: OpenGL, libpng)
+#
+PKGFLAGS_GTK3= @PKGFLAGS_GTK3@
+GTK3_CFLAGS=   @GTK3_CFLAGS@
+GTK3_LIBS=     @GTK3_LIBS@
+#
+#   GTK Ver.4  settings (Requirement: OpenGL, libpng)
+#
+PKGFLAGS_GTK4= @PKGFLAGS_GTK4@
+GTK4_CFLAGS=   @GTK4_CFLAGS@
+GTK4_LIBS=     @GTK4_LIBS@
 #
 #  --- Please do not chenge the following ---
 #
+MAKE_PARAMETERS= \
+  GMAKE="$(GMAKE)" \
+  ZLIB_CFLAGS="$(ZLIB_CFLAGS)" \
+  ZLIB_LIBS="$(ZLIB_LIBS)"     \
+  PNG_CFLAGS="$(PNG_CFLAGS)"   \
+  PNG_LIBS="$(PNG_LIBS)"       \
+  X_LIBS="$(X_LIBS)" \
+  X_CFLAGS="$(X_CFLAGS)" \
+  OPENGL_INC="$(OPENGL_INC)" \
+  OPENGL_LIBS="$(OPENGL_LIBS)" \
+  GTK3_CFLAGS="$(GTK3_CFLAGS)" \
+  GTK3_LIBS="$(GTK3_LIBS)" \
+  GTK4_CFLAGS="$(GTK4_CFLAGS)" \
+  GTK4_LIBS="$(GTK4_LIBS)" \
+  GLFW_CFLAGS="$(GLFW_CFLAGS)" \
+  GLFW_LIBS="$(GLFW_LIBS)" \
+  FFMPEG_CFLAGS="$(FFMPEG_CFLAGS)" \
+  FFMPEG_LIBS="$(FFMPEG_LIBS)" \
+  COCOA_FLAG="$(COCOA_FLAG)" \
+  OPTFLAGS="$(OPTFLAGS)" \
+  CXXFLAGS="$(CXXFLAGS)" \
+  DEPFLAGS="$(DEPFLAGS)" \
+  F90_LOCAL="$(F90_LOCAL)" \
+  CC="$(CC)" \
+  CXX="$(CXX)" \
+  AR="$(AR)" \
+  RANLIB="$(RANLIB)"
+
 
 all: makemake
 	cd $(MAKEDIR); $(GMAKE)
@@ -82,69 +117,23 @@ depends:
 	mkdir -p $(BUILDDIR)
 	@echo "# Construct dependencies"; \
 	cd $(MHDDIR) ; \
-		$(GMAKE) \
-		GMAKE="$(GMAKE)" \
+		$(GMAKE) $(MAKE_PARAMETERS) \
 		SRCDIR="$(SRCDIR)" \
 		INSTDIR="$(INSTDIR)" \
 		MAKEDIR="$(MAKEDIR)" \
 		BUILDDIR="$(BUILDDIR)" \
 		MHDDIR="$(MHDDIR)" \
-		ZLIB_CFLAGS="$(ZLIB_CFLAGS)" \
-		ZLIB_LIBS="$(ZLIB_LIBS)"     \
-		PNG_CFLAGS="$(PNG_CFLAGS)"   \
-		PNG_LIBS="$(PNG_LIBS)"       \
-		X_LIBS="$(X_LIBS)" \
-		X_CFLAGS="$(X_CFLAGS)" \
-		OPENGL_INC="$(OPENGL_INC)" \
-		OPENGL_LIBS="$(OPENGL_LIBS)" \
-		GTK3_CFLAGS="$(GTK3_CFLAGS)" \
-		GTK3_LIBS="$(GTK3_LIBS)" \
-		GLFW_CFLAGS="$(GLFW_CFLAGS)" \
-		GLFW_LIBS="$(GLFW_LIBS)" \
-		FFMPEG_CFLAGS="$(FFMPEG_CFLAGS)" \
-		FFMPEG_LIBS="$(FFMPEG_LIBS)" \
-		COCOA_FLAG="$(COCOA_FLAG)" \
-		OPTFLAGS="$(OPTFLAGS)" \
-		CXXFLAGS="$(CXXFLAGS)" \
-		DEPFLAGS="$(DEPFLAGS)" \
-		F90_LOCAL="$(F90_LOCAL)" \
-		CC="$(CC)" \
-		CXX="$(CXX)" \
 		depends
 
 makemake: depends
 	@echo "# Construct Makefile"; \
 	cd $(MHDDIR) ; \
-		$(GMAKE) \
-		GMAKE="$(GMAKE)" \
+		$(GMAKE) $(MAKE_PARAMETERS) \
 		SRCDIR="$(SRCDIR)" \
 		INSTDIR="$(INSTDIR)" \
 		MAKEDIR="$(MAKEDIR)" \
 		BUILDDIR="$(BUILDDIR)" \
 		MHDDIR="$(MHDDIR)" \
-		ZLIB_CFLAGS="$(ZLIB_CFLAGS)" \
-		ZLIB_LIBS="$(ZLIB_LIBS)"     \
-		PNG_CFLAGS="$(PNG_CFLAGS)"   \
-		PNG_LIBS="$(PNG_LIBS)"       \
-		X_LIBS="$(X_LIBS)" \
-		X_CFLAGS="$(X_CFLAGS)" \
-		OPENGL_INC="$(OPENGL_INC)" \
-		OPENGL_LIBS="$(OPENGL_LIBS)" \
-		GTK3_CFLAGS="$(GTK3_CFLAGS)" \
-		GTK3_LIBS="$(GTK3_LIBS)" \
-		GLFW_CFLAGS="$(GLFW_CFLAGS)" \
-		GLFW_LIBS="$(GLFW_LIBS)" \
-		FFMPEG_CFLAGS="$(FFMPEG_CFLAGS)" \
-		FFMPEG_LIBS="$(FFMPEG_LIBS)" \
-		COCOA_FLAG="$(COCOA_FLAG)" \
-		OPTFLAGS="$(OPTFLAGS)" \
-		CXXFLAGS="$(CXXFLAGS)" \
-		DEPFLAGS="$(DEPFLAGS)" \
-		F90_LOCAL="$(F90_LOCAL)" \
-		CC="$(CC)" \
-		CXX="$(CXX)" \
-		AR="$(AR)" \
-		RANLIB="$(RANLIB)" \
 		makemake
 
 

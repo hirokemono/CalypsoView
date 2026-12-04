@@ -30,9 +30,9 @@
             filePath = "../../C_src/Obj_C/PsfController.m"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "968"
-            endingLineNumber = "968"
-            landmarkName = "-DrawPSFVectorAction:"
+            startingLineNumber = "896"
+            endingLineNumber = "896"
+            landmarkName = "-ChoosePsfPatchColorAction:"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
@@ -48,7 +48,23 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "1022"
             endingLineNumber = "1022"
-            landmarkName = "kemoview_get_VIZ_opacity_range(kemoviewer, id_model, selected)"
+            landmarkName = "kemoview_get_PSF_opacity_items(kemoviewer, id_model, i_point, value, opacity)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "F2D64B0C-BAE9-48EA-A344-243EBA66FDB7"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "../../C_src/KEMO_GL/m_kemoview_tracer_buffers.c"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "132"
+            endingLineNumber = "132"
+            landmarkName = "const_tracer_buffer(nthreads, view_s, tracer_d, tracer_m, Tracer_bufs)"
             landmarkType = "9">
          </BreakpointContent>
       </BreakpointProxy>

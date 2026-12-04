@@ -177,24 +177,21 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
 	self.DrawPSFVectorFlag = kemoview_get_VIZ_vector_draw_flags(kemo_sgl,
                                                                 SURFACE_RENDERING);
 
-    kemoview_get_VIZ_vector_w_exp(kemo_sgl,
-                                  SURFACE_RENDERING,
-                                  ISET_PSF_REFVECT,
-                                  &current_value, &i_digit);
+    kemoview_get_PSF_ref_vector_w_exp(kemo_sgl,
+                                      &current_value,
+                                      &i_digit);
 	self.ScaleVector =      (CGFloat) current_value;
 	self.ScaleDigit =       (CGFloat) i_digit;
 
-    kemoview_get_VIZ_vector_w_exp(kemo_sgl,
-                                  SURFACE_RENDERING,
-                                  ISET_VECTOR_INC,
-                                  &current_value, &i_digit);
+    kemoview_get_PSF_vec_increment_w_exp(kemo_sgl,
+                                         &current_value,
+                                         &i_digit);
 	self.PSFVectorIncrement = (CGFloat) current_value;
 	self.PSFVectorIncDigit =  (CGFloat) i_digit;
 	
-    kemoview_get_VIZ_vector_w_exp(kemo_sgl,
-                                  SURFACE_RENDERING,
-                                  ISET_PSF_V_THICK,
-                                  &current_value, &i_digit);
+    kemoview_get_PSF_vector_thick_w_exp(kemo_sgl,
+                                        &current_value,
+                                        &i_digit);
     self.VectorThickness = (CGFloat) current_value;
 	self.VectorDigit =     (CGFloat) i_digit;
 	
@@ -972,28 +969,25 @@ void SetDataRanges(int id_model, struct kemoviewer_type *kemo_sgl,
 
 - (IBAction)SetReferenceVector:(id)pSender {
     struct kemoviewer_type *kemo_sgl = [_kmv KemoViewPointer];
-    kemoview_set_each_VIZ_vector_w_exp(ISET_PSF_REFVECT,
-                                      (double) self.ScaleVector,
+    kemoview_set_PSF_ref_vector_w_exp((double) self.ScaleVector,
                                       (int) self.ScaleDigit,
-                                      SURFACE_RENDERING, kemo_sgl);
+                                      kemo_sgl);
 	[_metalView UpdateImage:kemo_sgl];
 }
 
 - (IBAction)SetVectorIncrement:(id)pSender {
     struct kemoviewer_type *kemo_sgl = [_kmv KemoViewPointer];
-    kemoview_set_each_VIZ_vector_w_exp(ISET_VECTOR_INC,
-                                      (double) self.PSFVectorIncrement,
-                                      (int) self.PSFVectorIncDigit,
-                                      SURFACE_RENDERING, kemo_sgl);
+    kemoview_set_PSF_vec_increment_w_exp((double) self.PSFVectorIncrement,
+                                         (int) self.PSFVectorIncDigit,
+                                          kemo_sgl);
 	[_metalView UpdateImage:kemo_sgl];
 }
 
 - (IBAction)SetVectorThickness:(id)pSender {
     struct kemoviewer_type *kemo_sgl = [_kmv KemoViewPointer];
-    kemoview_set_each_VIZ_vector_w_exp(ISET_PSF_V_THICK,
-                                      (double) self.VectorThickness,
-                                      (int) self.VectorDigit,
-                                      SURFACE_RENDERING, kemo_sgl);
+    kemoview_set_PSF_vector_thick_w_exp((double) self.VectorThickness,
+                                        (int) self.VectorDigit,
+                                        kemo_sgl);
     [_metalView UpdateImage:kemo_sgl];
 }
     
